@@ -24,6 +24,16 @@ namespace HearMe.EditorTools
             return material;
         }
 
+        /// <summary>Material con textura (madera, alfombra, tela). <paramref name="tiling"/> repite la textura.</summary>
+        public static Material GetTextured(string name, Texture2D texture, Color tint, Vector2 tiling, float smoothness = 0.2f, float metallic = 0f)
+        {
+            Material material = Get(name, tint, smoothness, metallic);
+            material.SetTexture("_BaseMap", texture);
+            material.SetTextureScale("_BaseMap", tiling);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>Material emisivo; <paramref name="intensity"/> multiplica el color (HDR) para el Bloom.</summary>
         public static Material GetEmissive(string name, Color baseColor, Color emission, float intensity)
         {

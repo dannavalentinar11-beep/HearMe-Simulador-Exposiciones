@@ -16,9 +16,11 @@ namespace HearMe.EditorTools
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color32(0x6E, 0x72, 0xA8, 0xFF);
-            RenderSettings.ambientEquatorColor = new Color32(0x4A, 0x4C, 0x78, 0xFF);
-            RenderSettings.ambientGroundColor = new Color32(0x1E, 0x1F, 0x34, 0xFF);
+            // Ambiente cálido y algo más luminoso: la sala se lee con claridad sin perder el contraste del escenario.
+            RenderSettings.ambientSkyColor = new Color32(0x8A, 0x80, 0x9A, 0xFF);
+            RenderSettings.ambientEquatorColor = new Color32(0x5E, 0x54, 0x5C, 0xFF);
+            RenderSettings.ambientGroundColor = new Color32(0x24, 0x20, 0x26, 0xFF);
+            RenderSettings.ambientIntensity = 1.35f;
             RenderSettings.fog = false;
 
             Vector3 lectern = AuditoriumGeometryBuilder.LecternPosition;
@@ -33,9 +35,18 @@ namespace HearMe.EditorTools
             CreateSpot("StageBackLight", lights, new Vector3(0f, 7f, 10.5f), new Vector3(-2f, 0.9f, 6f),
                 new Color32(0x9B, 0x7B, 0xFF, 0xFF), 4f, 12f, 80f, LightShadows.None);
 
-            for (int i = 0; i < 3; i++)
+            // Luces de sala cálidas (≈3000 K) bajo las nubes acústicas y bañado de las paredes de madera.
+            for (int i = 0; i < 4; i++)
             {
-                CreatePoint($"HouseLight{i}", lights, new Vector3(0f, 6.6f, 2f - i * 4f), new Color32(0xE6, 0xE2, 0xF5, 0xFF), 5f, 12f);
+                float z = 3f - i * 4f;
+                CreatePoint($"HouseLightL{i}", lights, new Vector3(-4.5f, 6.4f, z), new Color32(0xFF, 0xD8, 0xAE, 0xFF), 9f, 12f);
+                CreatePoint($"HouseLightR{i}", lights, new Vector3(4.5f, 6.4f, z), new Color32(0xFF, 0xD8, 0xAE, 0xFF), 9f, 12f);
+            }
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateSpot(side < 0 ? "WallWashLeft" : "WallWashRight", lights, new Vector3(side * 7.5f, 6.8f, -1f), new Vector3(side * 10f, 2.5f, -1f),
+                    new Color32(0xFF, 0xC8, 0x90, 0xFF), 14f, 14f, 120f, LightShadows.None);
             }
 
             CreatePoint("ScreenGlow", lights, new Vector3(0f, 4f, 9.6f), new Color32(0x4C, 0x7B, 0xFF, 0xFF), 1.5f, 7f);
@@ -81,11 +92,48 @@ namespace HearMe.EditorTools
                 return;
             }
 
+            ConfigureProfile(profile);
             var go = new GameObject("GlobalVolume", typeof(Volume));
             go.transform.SetParent(root, false);
             var volume = go.GetComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
+        }
+
+        /// <summary>Aspecto cinematográfico: tonemapping ACES, bloom suave en las luces, ligero contraste y viñeta.</summary>
+        private static void ConfigureProfile(VolumeProfile profile)
+        {
+            T Ensure<T>() where T : VolumeComponent
+            {
+                if (!profile.TryGet(out T component))
+                {
+                    component = profile.Add<T>(true);
+                    AssetDatabase.AddObjectToAsset(component, profile);
+                }
+
+                component.active = true;
+                return component;
+            }
+
+            var tonemapping = Ensure<UnityEngine.Rendering.Universal.Tonemapping>();
+            tonemapping.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);
+
+            var bloom = Ensure<UnityEngine.Rendering.Universal.Bloom>();
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.55f);
+            bloom.scatter.Override(0.6f);
+
+            var color = Ensure<UnityEngine.Rendering.Universal.ColorAdjustments>();
+            color.postExposure.Override(0.85f);
+            color.contrast.Override(12f);
+            color.saturation.Override(6f);
+
+            var vignette = Ensure<UnityEngine.Rendering.Universal.Vignette>();
+            vignette.intensity.Override(0.22f);
+            vignette.smoothness.Override(0.45f);
+
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
         }
     }
 }
