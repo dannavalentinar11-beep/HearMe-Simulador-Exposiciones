@@ -3,6 +3,8 @@
     "rootNamespace": "HearMe.Tests",
     "references": [
         "HearMe.Runtime",
+        "HearMe.Editor",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

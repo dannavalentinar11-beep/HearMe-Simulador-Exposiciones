@@ -21,6 +21,7 @@ namespace HearMe.Results
         [SerializeField] private Button transcribeButton;
         [SerializeField] private TMP_Text transcribeButtonLabel;
         [SerializeField] private Button transcriptButton;
+        [SerializeField] private Button analysisButton;
 
         [Header("Consentimiento")]
         [SerializeField] private UIPanel consentPanel;
@@ -45,6 +46,7 @@ namespace HearMe.Results
 
             transcribeButton.onClick.AddListener(OnTranscribeClicked);
             transcriptButton.onClick.AddListener(transcriptPanel.Show);
+            analysisButton.onClick.AddListener(OpenAnalysis);
             consentAcceptButton.onClick.AddListener(OnConsentAccepted);
             consentCancelButton.onClick.AddListener(consentPanel.Hide);
             transcriptCloseButton.onClick.AddListener(transcriptPanel.Hide);
@@ -59,6 +61,7 @@ namespace HearMe.Results
 
             transcribeButton.onClick.RemoveListener(OnTranscribeClicked);
             transcriptButton.onClick.RemoveListener(transcriptPanel.Show);
+            analysisButton.onClick.RemoveListener(OpenAnalysis);
             consentAcceptButton.onClick.RemoveListener(OnConsentAccepted);
             consentCancelButton.onClick.RemoveListener(consentPanel.Hide);
             transcriptCloseButton.onClick.RemoveListener(transcriptPanel.Hide);
@@ -68,6 +71,7 @@ namespace HearMe.Results
         {
             consentText.text = VoiceConsent.AiUploadExplanation;
             transcriptButton.gameObject.SetActive(false);
+            analysisButton.gameObject.SetActive(false);
             metricsLabel.text = string.Empty;
 
             PracticeResult result = PracticeSessionStore.LastResult;
@@ -195,6 +199,12 @@ namespace HearMe.Results
                       "Ritmo y muletillas se calculan en tu equipo con reglas sobre el texto (aproximado).", HearMePalette.TextMuted);
             transcriptText.text = transcription.transcript;
             transcriptButton.gameObject.SetActive(true);
+            analysisButton.gameObject.SetActive(true);
+        }
+
+        private void OpenAnalysis()
+        {
+            HearMe.Core.SceneLoader.Load(HearMe.Core.SceneNames.Analysis);
         }
 
         private void SetStatus(string message, Color color)
@@ -213,7 +223,7 @@ namespace HearMe.Results
         private bool HasReferences(bool logErrors = true)
         {
             bool ok = statusLabel != null && metricsLabel != null && transcribeButton != null && transcribeButtonLabel != null
-                      && transcriptButton != null && consentPanel != null && consentText != null && consentAcceptButton != null
+                      && transcriptButton != null && analysisButton != null && consentPanel != null && consentText != null && consentAcceptButton != null
                       && consentCancelButton != null && transcriptPanel != null && transcriptText != null && transcriptCloseButton != null;
             if (!ok && logErrors)
             {

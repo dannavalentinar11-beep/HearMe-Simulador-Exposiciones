@@ -3,6 +3,7 @@ import { config, isGeminiConfigured } from './config.js';
 import { HearMeError } from './errors.js';
 import { resolveModel } from './gemini/client.js';
 import { transcribe } from './services/transcription.js';
+import { analyze } from './services/analysis.js';
 
 /** Crea la aplicación Express (separada del arranque para poder probarla). */
 export function createApp() {
@@ -28,6 +29,15 @@ export function createApp() {
     try {
       const result = await transcribe(req.body);
       res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Análisis del discurso a partir de la transcripción (texto, no audio).
+  app.post('/api/analyze', express.json({ limit: '256kb' }), async (req, res, next) => {
+    try {
+      res.json(await analyze(req.body));
     } catch (error) {
       next(error);
     }

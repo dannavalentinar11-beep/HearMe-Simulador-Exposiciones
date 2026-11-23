@@ -23,6 +23,7 @@ namespace HearMe.Practice
             LastResult = result;
             LastRecording = null; // Se asigna después si hubo grabación de voz.
             LastTranscription = null;
+            LastAnalysis = null;
         }
 
         /// <summary>Audio de la última sesión (solo en memoria; se descarta al cerrar HearMe o al practicar de nuevo).</summary>
@@ -39,6 +40,15 @@ namespace HearMe.Practice
         public static void SetTranscription(HearMe.AI.TranscriptionResponse transcription)
         {
             LastTranscription = transcription;
+            LastAnalysis = null;
+        }
+
+        /// <summary>Análisis con IA de la última sesión; null si no se pidió o falló.</summary>
+        public static HearMe.AI.AnalysisResponse LastAnalysis { get; private set; }
+
+        public static void SetAnalysis(HearMe.AI.AnalysisResponse analysis)
+        {
+            LastAnalysis = analysis;
         }
 
         private static PracticeConfig fallbackConfig;
@@ -68,6 +78,7 @@ namespace HearMe.Practice
             LastResult = null;
             LastRecording = null;
             LastTranscription = null;
+            LastAnalysis = null;
         }
 
         public static void SetConfig(PracticeConfig config)

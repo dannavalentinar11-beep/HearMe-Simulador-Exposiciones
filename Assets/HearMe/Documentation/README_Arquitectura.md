@@ -74,6 +74,23 @@ Código en `Scripts/Audio` (namespace `HearMe.Audio`):
 - Pruebas: 11 del servidor (`npm test`, Gemini simulado) y 17 de Unity, incluidas 2 de integración Unity → servidor
   (se omiten si el servidor de prueba no está en marcha).
 
+## HearMe 2.0 — Módulos 8 y 9 (análisis con IA y evaluación final)
+- **Servidor** `POST /api/analyze` (solo texto): Gemini evalúa claridad, organización y desarrollo del contenido,
+  identifica introducción/desarrollo/conclusión, fortalezas, aspectos por mejorar, correcciones personalizadas y
+  ejercicios. Reglas: no inventar, no evaluar ritmo/muletillas/tiempo, no afirmar emociones. Con menos de 40 palabras
+  no llama a Gemini y explica por qué.
+- **Citas comprobadas** (`backend/src/services/quotes.js`): toda cita debe aparecer literalmente en la transcripción
+  (ignorando mayúsculas y puntuación); si no, se elimina. Una corrección sin cita válida se muestra como
+  «Ejemplo de cómo decirlo», nunca como «Dijiste».
+- **Puntuación orientativa** (`Scripts/AI/SpeechScoring.cs`): promedio de los criterios disponibles. Los de IA vienen de
+  Gemini; ritmo (100 entre 110–160 ppm, −2 por palabra fuera), muletillas (100 hasta 1/min, −12 por cada una más) y
+  tiempo (100 dentro del margen) se calculan en el equipo. Un criterio sin datos aparece «No disponible» y no cuenta.
+- **Pantalla** `Analysis` (escena 4): puntuación, criterios con su fuente (IA / medido), resumen general, estructura,
+  fortalezas, aspectos por mejorar, correcciones («Dijiste… / Por qué / Cómo corregirlo / Podrías decir…»), próxima
+  práctica y aviso de que no es una evaluación oficial ni científica. Se abre con «Ver análisis con IA» en resultados.
+- Pruebas: 18 del servidor y 23 de Unity (incluye abrir la pantalla con un análisis de ejemplo y guardar un renderizado
+  en `Evidencias/Pruebas/analisis_ejemplo.png`).
+
 ## Controles en el auditorio
 - **Iniciar exposición** o **Espacio**: comienza el temporizador y pasa a la vista del orador.
 - **Pausar / Continuar** o **Espacio**; **Esc** pausa.
