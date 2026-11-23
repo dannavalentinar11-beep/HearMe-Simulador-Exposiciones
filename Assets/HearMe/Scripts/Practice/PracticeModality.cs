@@ -6,5 +6,6 @@ namespace HearMe.Practice
         ClassPresentation = 0,
         ProjectDefense = 1,
         Pitch = 2,
+        FreePresentation = 3,
     }
 }

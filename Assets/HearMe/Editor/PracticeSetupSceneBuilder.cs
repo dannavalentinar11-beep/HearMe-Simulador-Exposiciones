@@ -97,7 +97,7 @@ namespace HearMe.EditorTools
 
         private static void CreateForm(Transform content, PracticeSetupController controller, out TMP_InputField topicInput)
         {
-            Image card = HearMeUIFactory.CreateCard("FormCard", content, new RectOffset(48, 48, 40, 40), 24f);
+            Image card = HearMeUIFactory.CreateCard("FormCard", content, new RectOffset(48, 48, 32, 32), 18f);
             RectTransform rect = card.rectTransform;
             rect.anchorMin = new Vector2(0f, 0f);
             rect.anchorMax = new Vector2(0.6f, 1f);
@@ -113,21 +113,21 @@ namespace HearMe.EditorTools
             // Modalidad
             RectTransform modalitySection = CreateSection(card.transform, "ModalitySection", "Modalidad");
             OptionSelector modality = HearMeUIFactory.CreateOptionSelector("ModalitySelector", modalitySection,
-                PracticeOptions.Modalities.Select(PracticeOptions.GetLabel).ToArray());
+                PracticeOptions.Modalities.Select(PracticeOptions.GetLabel).ToArray(), 52f, perRow: 2, fontSize: 22f);
             TextMeshProUGUI modalityDescription = CreateHint(modalitySection, "ModalityDescription",
                 PracticeOptions.GetDescription(PracticeModality.ClassPresentation), HearMePalette.TextMuted);
 
             // Dificultad
             RectTransform difficultySection = CreateSection(card.transform, "DifficultySection", "Dificultad del público");
             OptionSelector difficulty = HearMeUIFactory.CreateOptionSelector("DifficultySelector", difficultySection,
-                PracticeOptions.Difficulties.Select(PracticeOptions.GetLabel).ToArray());
+                PracticeOptions.Difficulties.Select(PracticeOptions.GetLabel).ToArray(), 56f);
             TextMeshProUGUI difficultyDescription = CreateHint(difficultySection, "DifficultyDescription",
                 PracticeOptions.GetDescription(PracticeDifficulty.Basic), HearMePalette.TextMuted);
 
             // Duración
             RectTransform durationSection = CreateSection(card.transform, "DurationSection", "Duración objetivo");
             OptionSelector duration = HearMeUIFactory.CreateOptionSelector("DurationSelector", durationSection,
-                PracticeOptions.TargetMinutes.Select(PracticeOptions.FormatMinutes).ToArray());
+                PracticeOptions.TargetMinutes.Select(PracticeOptions.FormatMinutes).ToArray(), 56f);
 
             HearMeSceneUtility.Wire(controller, "topicInput", topicInput);
             HearMeSceneUtility.Wire(controller, "topicErrorLabel", topicError);

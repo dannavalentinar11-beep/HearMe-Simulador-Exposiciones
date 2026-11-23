@@ -33,6 +33,8 @@ namespace HearMe.EditorTools
                 PlayerSettings.companyName = "HearMe";
             }
 
+            // La exposición (temporizador, micrófono) sigue aunque la ventana pierda el foco.
+            PlayerSettings.runInBackground = true;
             PlayerSettings.defaultScreenWidth = 1920;
             PlayerSettings.defaultScreenHeight = 1080;
         }

@@ -12,7 +12,7 @@ namespace HearMe.EditorTools
     /// </summary>
     internal static class AuditoriumSessionBarBuilder
     {
-        public static void Build(Transform canvasRoot, AuditoriumHUDController hud)
+        public static SessionControlsView Build(Transform canvasRoot, AuditoriumHUDController hud)
         {
             var session = new GameObject("PracticeSession").AddComponent<PracticeSessionController>();
 
@@ -67,6 +67,7 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(view, "pauseButton", pause);
             HearMeSceneUtility.Wire(view, "pauseButtonLabel", pause.GetComponentInChildren<TextMeshProUGUI>());
             HearMeSceneUtility.Wire(view, "finishButton", finish);
+            return view;
         }
     }
 }

@@ -154,7 +154,8 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(hud, "cameraRig", rig);
             HearMeSceneUtility.Wire(hud, "notice", toast);
 
-            AuditoriumSessionBarBuilder.Build(root, hud);
+            SessionControlsView sessionControls = AuditoriumSessionBarBuilder.Build(root, hud);
+            AuditoriumOverlayBuilder.Build(root, hud, sessionControls);
         }
     }
 }

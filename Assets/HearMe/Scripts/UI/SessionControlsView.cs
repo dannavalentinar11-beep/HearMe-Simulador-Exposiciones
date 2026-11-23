@@ -11,7 +11,8 @@ namespace HearMe.UI
     /// <summary>
     /// Barra de control de la exposición: temporizador, estado, progreso hacia el objetivo y botones
     /// Iniciar / Pausar-Continuar / Finalizar. Atajos: Espacio (iniciar, pausar, continuar), Esc (pausar).
-    /// Solo muestra los botones que tienen sentido en cada estado.
+    /// Solo muestra los botones que tienen sentido en cada estado. Muestra el tiempo restante, avisa
+    /// 30 s antes del objetivo y, al alcanzarlo, ofrece seguir o finalizar (nunca termina sola).
     /// </summary>
     public class SessionControlsView : MonoBehaviour
     {
@@ -33,6 +34,10 @@ namespace HearMe.UI
         [SerializeField] private TMP_Text pauseButtonLabel;
         [SerializeField] private Button finishButton;
 
+        [Header("Pantallas superpuestas")]
+        [SerializeField] private PreparationPanel preparation;
+        [SerializeField] private TargetReachedPrompt targetPrompt;
+
         private void OnEnable()
         {
             if (!HasReferences())
@@ -42,6 +47,8 @@ namespace HearMe.UI
             }
 
             session.StateChanged += OnStateChanged;
+            session.RemainingWarning += OnRemainingWarning;
+            session.TargetReached += OnTargetReached;
             startButton.onClick.AddListener(OnStart);
             pauseButton.onClick.AddListener(session.TogglePause);
             finishButton.onClick.AddListener(session.Finish);
@@ -55,6 +62,8 @@ namespace HearMe.UI
             }
 
             session.StateChanged -= OnStateChanged;
+            session.RemainingWarning -= OnRemainingWarning;
+            session.TargetReached -= OnTargetReached;
             startButton.onClick.RemoveListener(OnStart);
             pauseButton.onClick.RemoveListener(session.TogglePause);
             finishButton.onClick.RemoveListener(session.Finish);
@@ -62,7 +71,6 @@ namespace HearMe.UI
 
         private void Start()
         {
-            targetLabel.text = $"Objetivo {PracticeFormat.Duration(session.TargetSeconds)}";
             OnStateChanged(session.State);
         }
 
@@ -70,6 +78,7 @@ namespace HearMe.UI
         {
             double elapsed = session.ElapsedSeconds;
             timerLabel.text = PracticeFormat.Duration(elapsed);
+            UpdateTargetLabel();
 
             float progress = session.TargetSeconds > 0 ? (float)(elapsed / session.TargetSeconds) : 0f;
             progressFill.anchorMax = new Vector2(Mathf.Clamp01(progress), 1f);
@@ -78,11 +87,53 @@ namespace HearMe.UI
             ReadShortcuts();
         }
 
+        /// <summary>Antes de iniciar: objetivo. Durante: tiempo restante. Pasado el objetivo: tiempo extra.</summary>
+        private void UpdateTargetLabel()
+        {
+            string target = PracticeFormat.Duration(session.TargetSeconds);
+            if (session.State == PracticeSessionState.Ready)
+            {
+                targetLabel.text = $"Objetivo {target}";
+                targetLabel.color = HearMePalette.TextMuted;
+                return;
+            }
+
+            double remaining = session.RemainingSeconds;
+            if (remaining >= 0)
+            {
+                // Redondeo hacia arriba: «Quedan 00:01» hasta el último instante.
+                targetLabel.text = $"Quedan {PracticeFormat.Duration(System.Math.Ceiling(remaining))}  ·  Objetivo {target}";
+                targetLabel.color = remaining <= PracticeSessionController.WarningBeforeTargetSeconds ? HearMePalette.Warning : HearMePalette.TextMuted;
+            }
+            else
+            {
+                targetLabel.text = $"+{PracticeFormat.Duration(-remaining)} sobre el objetivo de {target}";
+                targetLabel.color = HearMePalette.Violet;
+            }
+        }
+
+        private void OnRemainingWarning()
+        {
+            hud.ShowNotice("Quedan 30 segundos para tu tiempo objetivo. Ve cerrando con tu conclusión.");
+        }
+
+        private void OnTargetReached()
+        {
+            if (targetPrompt != null)
+            {
+                targetPrompt.Open();
+            }
+            else
+            {
+                hud.ShowNotice("Llegaste a tu tiempo objetivo. Puedes seguir o finalizar.");
+            }
+        }
+
         private void ReadShortcuts()
         {
 #if ENABLE_INPUT_SYSTEM
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || (preparation != null && preparation.IsOpen))
             {
                 return;
             }
@@ -113,6 +164,11 @@ namespace HearMe.UI
 
         private void OnStateChanged(PracticeSessionState state)
         {
+            if (state == PracticeSessionState.Finished && targetPrompt != null && targetPrompt.IsOpen)
+            {
+                targetPrompt.Close();
+            }
+
             startButton.gameObject.SetActive(state == PracticeSessionState.Ready);
             pauseButton.gameObject.SetActive(state == PracticeSessionState.Running || state == PracticeSessionState.Paused);
             finishButton.gameObject.SetActive(state == PracticeSessionState.Running || state == PracticeSessionState.Paused);

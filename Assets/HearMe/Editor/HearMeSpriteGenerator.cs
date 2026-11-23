@@ -94,9 +94,9 @@ namespace HearMe.EditorTools
             const int width = 4;
             const int height = 512;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            Color top = new Color32(0x1C, 0x15, 0x4A, 0xFF);
-            Color middle = new Color32(0x0E, 0x14, 0x33, 0xFF);
-            Color bottom = new Color32(0x07, 0x0B, 0x1E, 0xFF);
+            Color top = new Color32(0x22, 0x26, 0x55, 0xFF);    // Azul profundo con un toque violeta
+            Color middle = new Color32(0x16, 0x22, 0x3D, 0xFF);
+            Color bottom = new Color32(0x10, 0x18, 0x2B, 0xFF); // Azul noche
 
             for (int y = 0; y < height; y++)
             {

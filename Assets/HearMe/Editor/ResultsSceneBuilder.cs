@@ -89,8 +89,8 @@ namespace HearMe.EditorTools
             HearMeUIFactory.FitVertically(header.gameObject);
             TextMeshProUGUI eyebrow = HearMeUIFactory.CreateText("Eyebrow", header, "RESULTADOS DE LA PRÁCTICA", 20f, HearMePalette.Turquoise, FontStyles.Bold);
             eyebrow.characterSpacing = 12f;
-            HearMeUIFactory.CreateText("Title", header, "Exposición finalizada", 52f, HearMePalette.TextPrimary, FontStyles.Bold);
-            HearMeUIFactory.CreateText("Subtitle", header, "Estos son los datos reales registrados durante tu sesión.", 24f, HearMePalette.TextMuted);
+            HearMeUIFactory.CreateText("Title", header, "Tu exposición ha terminado", 52f, HearMePalette.TextPrimary, FontStyles.Bold);
+            HearMeUIFactory.CreateText("Subtitle", header, "Analicemos cómo lo hiciste.", 24f, HearMePalette.TextMuted);
 
             RectTransform actions = HearMeUIFactory.CreateRect("Actions", content);
             HearMeUIFactory.Place(actions, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -90f), new Vector2(600f, 76f));

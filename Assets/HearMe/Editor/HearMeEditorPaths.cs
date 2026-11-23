@@ -17,7 +17,8 @@ namespace HearMe.EditorTools
 
         public const string RoundedSprite = Textures + "/HM_Rounded.png";
         public const string GlowSprite = Textures + "/HM_Glow.png";
-        public const string BackgroundSprite = Textures + "/HM_BackgroundGradient.png";
+        // v2: degradado con la paleta HearMe 2.0 (el nombre cambia para que se regenere).
+        public const string BackgroundSprite = Textures + "/HM_BackgroundGradient_v2.png";
 
         public const string TmpSettings = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
 

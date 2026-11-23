@@ -89,22 +89,38 @@ namespace HearMe.EditorTools
                     Next(2, 6f);
                     break;
                 case 2:
+                    if (!SceneReady("MainMenu", step)) break;
                     Expect("MainMenu");
                     HearMeCaptureTool.Capture("Temp/HearMe_flow_1_menu.png");
                     Click("StartPracticeButton");
                     Next(3, 3f);
                     break;
                 case 3:
+                    if (!SceneReady("PracticeSetup", step)) break;
                     Expect("PracticeSetup");
                     TMP_InputField input = Find<TMP_InputField>("TopicInput");
                     input.text = TestTopic;
+                    Find<Button>("Option0", "DurationSelector").onClick.Invoke(); // 1 minuto
+                    Check(Text("Value", "DurationRow") == "1 min", $"Duración de 1 minuto seleccionada ('{Text("Value", "DurationRow")}')");
+                    Find<Button>("Option3", "ModalitySelector").onClick.Invoke();
+                    Check(Text("Value", "ModalityRow") == "Presentación libre", $"Modalidad «Presentación libre» ('{Text("Value", "ModalityRow")}')");
                     HearMeCaptureTool.Capture("Temp/HearMe_flow_2_setup.png");
                     Click("StartButton");
                     Next(4, 4f);
                     break;
                 case 4:
+                    if (!SceneReady("Auditorium", step)) break;
                     Expect("Auditorium");
+                    Check(Object.FindAnyObjectByType<HearMe.UI.PreparationPanel>().IsOpen, "La pantalla de preparación aparece al entrar");
+                    Check(Text("Value", "TopicRow") == TestTopic, "La preparación resume el tema");
+                    HearMeCaptureTool.Capture("Temp/HearMe_flow_3a_preparation.png");
+                    Click("ReadyButton");
+                    Next(41, 1f);
+                    break;
+                case 41:
+                    Check(!Object.FindAnyObjectByType<HearMe.UI.PreparationPanel>().IsOpen, "«Estoy listo» cierra la preparación");
                     Check(Text("Timer") == "00:00", "Temporizador en 00:00 antes de iniciar");
+                    Check(Text("Target") == "Objetivo 01:00", $"Objetivo visible ('{Text("Target")}')");
                     Click("StartButton");
                     Next(5, 3.2f);
                     break;
@@ -127,14 +143,33 @@ namespace HearMe.EditorTools
                     break;
                 case 8:
                     Check(Text("State").Contains("CURSO"), "Estado 'Exposición en curso' tras continuar");
+                    Check(Text("Target").StartsWith("Quedan"), $"Muestra el tiempo restante ('{Text("Target")}')");
+                    Next(81, 26.5f); // Hasta ~31 s de exposición.
+                    break;
+                case 81:
+                    Check(Text("Message", "NoticeToast").Contains("30 segundos"), $"Aviso de 30 s ('{Text("Message", "NoticeToast")}', a los {Text("Timer")})");
+                    Next(82, 30.5f); // Hasta pasar 1:00.
+                    break;
+                case 82:
+                    Check(Object.FindAnyObjectByType<HearMe.UI.TargetReachedPrompt>().IsOpen, $"Aviso de objetivo alcanzado (a los {Text("Timer")})");
+                    Check(Text("State").Contains("CURSO"), "La exposición NO se finaliza sola al llegar al objetivo");
+                    Check(Text("Target").StartsWith("+"), $"Muestra el tiempo extra ('{Text("Target")}')");
+                    HearMeCaptureTool.Capture("Temp/HearMe_flow_3b_target.png");
+                    Click("ContinueButton");
+                    Next(83, 1.5f);
+                    break;
+                case 83:
+                    Check(!Object.FindAnyObjectByType<HearMe.UI.TargetReachedPrompt>().IsOpen, "«Seguir exponiendo» cierra el aviso y la sesión sigue");
+                    Check(Text("State").Contains("CURSO"), "Sigue en curso tras «Seguir exponiendo»");
                     HearMeCaptureTool.Capture("Temp/HearMe_flow_3_auditorium.png");
                     Click("FinishButton");
                     Next(9, 4f);
                     break;
                 case 9:
+                    if (!SceneReady("Results", step)) break;
                     Expect("Results");
                     string duration = Text("Duration");
-                    Check(duration == "00:05" || duration == "00:06", $"Duración registrada sin contar la pausa ({duration}, esperado ~00:05)");
+                    Check(duration.StartsWith("01:0"), $"Duración registrada sin contar la pausa ({duration}, esperado ~01:03)");
                     Check(Text("Value", "TEMA") == TestTopic, $"Tema conservado ('{Text("Value", "TEMA")}')");
                     Check(Text("Pauses").StartsWith("1 pausa"), $"Pausas registradas ('{Text("Pauses")}')");
                     Log($"Resultados: duración {duration} · {Text("Target")} · {Text("Comparison")} · {Text("Value", "FECHA DE PRÁCTICA")}");
@@ -143,6 +178,7 @@ namespace HearMe.EditorTools
                     Next(10, 3f);
                     break;
                 default:
+                    if (!SceneReady("MainMenu", step)) break;
                     Expect("MainMenu");
                     Finish(SessionState.GetString(DataKey + ".failed", "") == "" ? "PRUEBA SUPERADA" : "PRUEBA CON FALLOS");
                     break;
@@ -150,6 +186,31 @@ namespace HearMe.EditorTools
         }
 
         // ---------- Utilidades ----------
+
+        /// <summary>
+        /// Espera (hasta 15 s, reintentando cada segundo) a que cargue la escena: si Unity va lento,
+        /// por ejemplo sin foco, el cambio de escena con fundido tarda más.
+        /// </summary>
+        private static bool SceneReady(string sceneName, int step)
+        {
+            const string retryKey = "HearMe.FlowTest.Retry";
+            if (SceneManager.GetActiveScene().name == sceneName)
+            {
+                SessionState.EraseInt(retryKey);
+                return true;
+            }
+
+            int tries = SessionState.GetInt(retryKey, 0);
+            if (tries >= 15)
+            {
+                SessionState.EraseInt(retryKey);
+                return true; // Expect() informará el error.
+            }
+
+            SessionState.SetInt(retryKey, tries + 1);
+            Next(step, 1f);
+            return false;
+        }
 
         private static void Expect(string sceneName)
         {

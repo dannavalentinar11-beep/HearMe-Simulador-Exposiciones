@@ -8,6 +8,7 @@ namespace HearMe.Practice
             PracticeModality.ClassPresentation,
             PracticeModality.ProjectDefense,
             PracticeModality.Pitch,
+            PracticeModality.FreePresentation,
         };
 
         public static readonly PracticeDifficulty[] Difficulties =
@@ -17,7 +18,8 @@ namespace HearMe.Practice
             PracticeDifficulty.Advanced,
         };
 
-        public static readonly int[] TargetMinutes = { 3, 5, 10, 15, 20 };
+        /// <summary>1 minuto: práctica rápida.</summary>
+        public static readonly int[] TargetMinutes = { 1, 3, 5, 10, 15, 20 };
 
         public const int DefaultTargetMinutes = 5;
 
@@ -27,6 +29,7 @@ namespace HearMe.Practice
             {
                 case PracticeModality.ProjectDefense: return "Sustentación de proyecto";
                 case PracticeModality.Pitch: return "Pitch breve";
+                case PracticeModality.FreePresentation: return "Presentación libre";
                 default: return "Exposición en clase";
             }
         }
@@ -37,6 +40,7 @@ namespace HearMe.Practice
             {
                 case PracticeModality.ProjectDefense: return "Defiende tu proyecto ante un jurado evaluador.";
                 case PracticeModality.Pitch: return "Comunica una idea de forma breve y persuasiva.";
+                case PracticeModality.FreePresentation: return "Practica cualquier presentación académica sin un formato fijo.";
                 default: return "Presenta un tema ante tus compañeros y el docente.";
             }
         }
@@ -55,9 +59,9 @@ namespace HearMe.Practice
         {
             switch (difficulty)
             {
-                case PracticeDifficulty.Intermediate: return "Público con distracciones ocasionales.";
-                case PracticeDifficulty.Advanced: return "Público exigente y con distracciones frecuentes.";
-                default: return "Público atento y receptivo.";
+                case PracticeDifficulty.Intermediate: return "Algunos estudiantes se distraen, cambian de postura o pierden la atención.";
+                case PracticeDifficulty.Advanced: return "Público exigente: más distracciones y preguntas más desafiantes.";
+                default: return "Público generalmente atento y receptivo.";
             }
         }
 

@@ -39,11 +39,36 @@ namespace HearMe.EditorTools
         // Sube la versión cuando cambie el generador de una escena.
         private static readonly SceneBuilder[] Builders =
         {
-            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 1, "Menú principal.", MainMenuSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 2, "Alineación del resumen.", PracticeSetupSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 7, "Sesión de exposición: iniciar, pausar, continuar, finalizar y temporizador.", AuditoriumSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.ResultsScene, 1, "Pantalla de resultados.", ResultsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 3, "Paleta HearMe 2.0; la sesión sigue en segundo plano.", MainMenuSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 3, "Paleta 2.0, duración de 1 min y «Presentación libre».", PracticeSetupSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 9, "Preparación antes de comenzar, tiempo restante, aviso de 30 s y de objetivo alcanzado.", AuditoriumSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.ResultsScene, 2, "Paleta 2.0 y nuevo encabezado.", ResultsSceneBuilder.BuildWithoutPrompt),
         };
+
+        /// <summary>
+        /// Regenera todas las escenas sin abrir la interfaz de Unity:
+        /// Unity -batchmode -quit -projectPath ... -executeMethod HearMe.EditorTools.HearMeFirstRunSetup.RegenerateAllBatch
+        /// </summary>
+        public static void RegenerateAllBatch()
+        {
+            int done = 0;
+            foreach (SceneBuilder builder in Builders)
+            {
+                bool finished = false;
+                builder.Build(() => finished = true);
+                if (!finished)
+                {
+                    Debug.LogError($"[HearMe] La escena {builder.Name} no terminó de generarse en modo batch.");
+                    EditorApplication.Exit(1);
+                    return;
+                }
+
+                done++;
+            }
+
+            Debug.Log($"[HearMe] Escenas regeneradas en modo batch: {done}.");
+            EditorApplication.Exit(0);
+        }
 
         /// <summary>
         /// Aplicar actualizaciones sin preguntar (autorizado por la autora del proyecto): sale de Play,

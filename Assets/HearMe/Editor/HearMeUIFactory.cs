@@ -256,23 +256,39 @@ namespace HearMe.EditorTools
             return input;
         }
 
-        /// <summary>Selector segmentado: una fila de botones donde solo uno está activo.</summary>
-        public static OptionSelector CreateOptionSelector(string name, Transform parent, string[] labels, float height = 60f)
+        /// <summary>
+        /// Selector segmentado: botones donde solo uno está activo. Con <paramref name="perRow"/> mayor que 0
+        /// las opciones se reparten en varias filas (para textos largos).
+        /// </summary>
+        public static OptionSelector CreateOptionSelector(string name, Transform parent, string[] labels, float height = 60f,
+            int perRow = 0, float fontSize = 24f)
         {
-            RectTransform row = CreateRect(name, parent);
-            HorizontalLayoutGroup layout = AddHorizontalLayout(row.gameObject, 12f);
-            layout.childForceExpandWidth = true;
-            SetLayoutSize(row.gameObject, preferredHeight: height);
+            const float gap = 12f;
+            int columns = perRow > 0 ? perRow : labels.Length;
+            int rows = Mathf.CeilToInt(labels.Length / (float)columns);
+
+            RectTransform root = CreateRect(name, parent);
+            AddVerticalLayout(root.gameObject, gap);
+            SetLayoutSize(root.gameObject, preferredHeight: rows * height + (rows - 1) * gap);
 
             var buttons = new Button[labels.Length];
+            RectTransform row = null;
             for (int i = 0; i < labels.Length; i++)
             {
+                if (i % columns == 0)
+                {
+                    row = CreateRect($"Row{i / columns}", root);
+                    HorizontalLayoutGroup layout = AddHorizontalLayout(row.gameObject, gap);
+                    layout.childForceExpandWidth = true;
+                    SetLayoutSize(row.gameObject, preferredHeight: height);
+                }
+
                 buttons[i] = CreateButton($"Option{i}", row, labels[i], HearMeButtonStyle.Secondary, height);
-                buttons[i].GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
+                buttons[i].GetComponentInChildren<TextMeshProUGUI>().fontSize = fontSize;
                 SetLayoutSize(buttons[i].gameObject, preferredHeight: height, flexibleWidth: 1f);
             }
 
-            var selector = row.gameObject.AddComponent<OptionSelector>();
+            var selector = root.gameObject.AddComponent<OptionSelector>();
             var serialized = new SerializedObject(selector);
             SerializedProperty array = serialized.FindProperty("options");
             array.arraySize = buttons.Length;

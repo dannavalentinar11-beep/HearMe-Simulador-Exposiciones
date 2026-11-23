@@ -61,6 +61,19 @@ namespace HearMe.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void Wire(Object target, string fieldName, Vector2 value)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = FindOrLog(serialized, target, fieldName);
+            if (property == null)
+            {
+                return;
+            }
+
+            property.vector2Value = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SaveScene(UnityEngine.SceneManagement.Scene scene, string path)
         {
             if (!EditorSceneManager.SaveScene(scene, path))

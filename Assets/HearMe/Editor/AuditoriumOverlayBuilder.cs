@@ -1,0 +1,163 @@
+using HearMe.Practice;
+using HearMe.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HearMe.EditorTools
+{
+    /// <summary>
+    /// Pantallas superpuestas del auditorio: preparación antes de comenzar (visible al entrar)
+    /// y aviso de tiempo objetivo alcanzado (seguir exponiendo o finalizar).
+    /// </summary>
+    internal static class AuditoriumOverlayBuilder
+    {
+        public static void Build(Transform canvasRoot, AuditoriumHUDController hud, SessionControlsView sessionControls)
+        {
+            var serializedView = new SerializedObject(sessionControls);
+            var session = (PracticeSessionController)serializedView.FindProperty("session").objectReferenceValue;
+
+            TargetReachedPrompt prompt = BuildTargetPrompt(canvasRoot, session);
+            PreparationPanel preparation = BuildPreparation(canvasRoot, hud);
+
+            HearMeSceneUtility.Wire(sessionControls, "preparation", preparation);
+            HearMeSceneUtility.Wire(sessionControls, "targetPrompt", prompt);
+        }
+
+        // ---------- Preparación ----------
+
+        private static PreparationPanel BuildPreparation(Transform canvasRoot, AuditoriumHUDController hud)
+        {
+            UIPanel panel = HearMeUIFactory.CreateModal("PreparationPanel", canvasRoot, "Antes de comenzar", new Vector2(1280f, 700f), out RectTransform body);
+            // Velo más ligero que un modal normal: el auditorio y el público se ven detrás.
+            panel.GetComponent<Image>().color = HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.55f);
+            HearMeSceneUtility.Wire(panel, "startVisible", true);
+            HearMeSceneUtility.Wire(panel, "playIntroOnStart", true);
+
+            Transform card = body.parent;
+            TextMeshProUGUI eyebrow = HearMeUIFactory.CreateText("Eyebrow", card, "PREPARACIÓN", 18f, HearMePalette.Turquoise, FontStyles.Bold);
+            eyebrow.characterSpacing = 12f;
+            eyebrow.transform.SetSiblingIndex(1); // Entre la barra de acento y el título.
+
+            // Dos columnas: resumen de la configuración y pautas.
+            RectTransform columns = HearMeUIFactory.CreateRect("Columns", body);
+            HorizontalLayoutGroup columnsLayout = HearMeUIFactory.AddHorizontalLayout(columns.gameObject, 56f, TextAnchor.UpperLeft);
+            columnsLayout.childForceExpandHeight = false;
+            HearMeUIFactory.SetLayoutSize(columns.gameObject, flexibleWidth: 1f).flexibleHeight = 1f;
+
+            RectTransform summary = HearMeUIFactory.CreateRect("Summary", columns);
+            HearMeUIFactory.AddVerticalLayout(summary.gameObject, 16f);
+            HearMeUIFactory.SetLayoutSize(summary.gameObject, preferredWidth: 420f, flexibleWidth: 0f);
+            TextMeshProUGUI topic = SummaryRow(summary, "Topic", "TEMA", 2);
+            TextMeshProUGUI modality = SummaryRow(summary, "Modality", "MODALIDAD", 1);
+            TextMeshProUGUI difficulty = SummaryRow(summary, "Difficulty", "DIFICULTAD DEL PÚBLICO", 1);
+            TextMeshProUGUI duration = SummaryRow(summary, "Duration", "DURACIÓN OBJETIVO", 1);
+
+            RectTransform tips = HearMeUIFactory.CreateRect("Tips", columns);
+            HearMeUIFactory.AddVerticalLayout(tips.gameObject, 18f);
+            HearMeUIFactory.SetLayoutSize(tips.gameObject, flexibleWidth: 1f);
+            TextMeshProUGUI tipsCaption = HearMeUIFactory.CreateText("Caption", tips, "PAUTAS PARA ESTA PRÁCTICA", 18f, HearMePalette.TextMuted, FontStyles.Bold);
+            tipsCaption.characterSpacing = 8f;
+            TextMeshProUGUI structureTip = TipRow(tips, "StructureTip", "Estructura");
+            TextMeshProUGUI durationTip = TipRow(tips, "DurationTip", "Tiempo");
+            TextMeshProUGUI audienceTip = TipRow(tips, "AudienceTip", "Público");
+
+            // Pie: cambiar configuración / estoy listo.
+            RectTransform footer = HearMeUIFactory.CreateRect("Footer", body);
+            HorizontalLayoutGroup footerLayout = HearMeUIFactory.AddHorizontalLayout(footer.gameObject, 16f, TextAnchor.MiddleRight);
+            footerLayout.childForceExpandWidth = false;
+            HearMeUIFactory.SetLayoutSize(footer.gameObject, preferredHeight: 76f, flexibleWidth: 1f);
+            Button change = HearMeUIFactory.CreateButton("ChangeButton", footer, "Cambiar configuración", HearMeButtonStyle.Ghost, 76f);
+            HearMeUIFactory.SetLayoutSize(change.gameObject, preferredWidth: 330f, preferredHeight: 76f, flexibleWidth: 0f);
+            Button ready = HearMeUIFactory.CreateButton("ReadyButton", footer, "Estoy listo", HearMeButtonStyle.Primary, 76f);
+            HearMeUIFactory.SetLayoutSize(ready.gameObject, preferredWidth: 300f, preferredHeight: 76f, flexibleWidth: 0f);
+
+            var controller = canvasRoot.gameObject.AddComponent<PreparationPanel>();
+            HearMeSceneUtility.Wire(controller, "panel", panel);
+            HearMeSceneUtility.Wire(controller, "hud", hud);
+            HearMeSceneUtility.Wire(controller, "topicLabel", topic);
+            HearMeSceneUtility.Wire(controller, "modalityLabel", modality);
+            HearMeSceneUtility.Wire(controller, "difficultyLabel", difficulty);
+            HearMeSceneUtility.Wire(controller, "durationLabel", duration);
+            HearMeSceneUtility.Wire(controller, "structureTip", structureTip);
+            HearMeSceneUtility.Wire(controller, "durationTip", durationTip);
+            HearMeSceneUtility.Wire(controller, "audienceTip", audienceTip);
+            HearMeSceneUtility.Wire(controller, "readyButton", ready);
+            HearMeSceneUtility.Wire(controller, "changeButton", change);
+            return controller;
+        }
+
+        private static TextMeshProUGUI SummaryRow(Transform parent, string name, string caption, int maxLines)
+        {
+            RectTransform row = HearMeUIFactory.CreateRect(name + "Row", parent);
+            HearMeUIFactory.AddVerticalLayout(row.gameObject, 2f);
+            TextMeshProUGUI label = HearMeUIFactory.CreateText("Caption", row, caption, 17f, HearMePalette.TextMuted, FontStyles.Bold);
+            label.characterSpacing = 8f;
+            TextMeshProUGUI value = HearMeUIFactory.CreateText("Value", row, "—", 28f, HearMePalette.TextPrimary);
+            value.overflowMode = TextOverflowModes.Ellipsis;
+            value.maxVisibleLines = maxLines;
+            return value;
+        }
+
+        private static TextMeshProUGUI TipRow(Transform parent, string name, string title)
+        {
+            RectTransform row = HearMeUIFactory.CreateRect(name, parent);
+            HorizontalLayoutGroup layout = HearMeUIFactory.AddHorizontalLayout(row.gameObject, 18f, TextAnchor.UpperLeft);
+            layout.childForceExpandWidth = false;
+
+            Image dot = HearMeUIFactory.CreateImage("Dot", row, HearMeSpriteGenerator.Rounded, HearMePalette.Turquoise, sliced: true);
+            dot.pixelsPerUnitMultiplier = 6f;
+            LayoutElement dotLayout = HearMeUIFactory.SetLayoutSize(dot.gameObject, preferredWidth: 10f, preferredHeight: 10f, flexibleWidth: 0f);
+            dotLayout.minWidth = 10f;
+
+            RectTransform texts = HearMeUIFactory.CreateRect("Texts", row);
+            HearMeUIFactory.AddVerticalLayout(texts.gameObject, 2f);
+            HearMeUIFactory.SetLayoutSize(texts.gameObject, flexibleWidth: 1f);
+            HearMeUIFactory.CreateText("Title", texts, title, 22f, HearMePalette.Turquoise, FontStyles.Bold);
+            return HearMeUIFactory.CreateText("Text", texts, "—", 24f, HearMePalette.TextSoft);
+        }
+
+        // ---------- Tiempo objetivo alcanzado ----------
+
+        private static TargetReachedPrompt BuildTargetPrompt(Transform canvasRoot, PracticeSessionController session)
+        {
+            Image card = HearMeUIFactory.CreateImage("TargetReachedPrompt", canvasRoot, HearMeSpriteGenerator.Rounded,
+                HearMePalette.NightSurface, sliced: true, raycastTarget: true);
+            card.pixelsPerUnitMultiplier = 0.6f;
+            HearMeUIFactory.Place(card.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 206f), new Vector2(1180f, 150f));
+            card.gameObject.AddComponent<CanvasGroup>();
+            var panel = card.gameObject.AddComponent<UIPanel>();
+            HearMeSceneUtility.Wire(panel, "startVisible", false);
+            HearMeSceneUtility.Wire(panel, "animatedContent", card.rectTransform);
+            HearMeSceneUtility.Wire(panel, "slideOffset", new Vector2(0f, -16f));
+
+            HorizontalLayoutGroup row = HearMeUIFactory.AddHorizontalLayout(card.gameObject, 20f);
+            row.padding = new RectOffset(40, 28, 20, 20);
+
+            Image accent = HearMeUIFactory.CreateImage("Accent", card.transform, HearMeSpriteGenerator.Rounded, HearMePalette.Violet, sliced: true);
+            accent.pixelsPerUnitMultiplier = 4f;
+            HearMeUIFactory.SetLayoutSize(accent.gameObject, preferredWidth: 8f, preferredHeight: 80f, flexibleWidth: 0f);
+
+            RectTransform texts = HearMeUIFactory.CreateRect("Texts", card.transform);
+            HearMeUIFactory.AddVerticalLayout(texts.gameObject, 4f);
+            // Ancho preferido mínimo: el texto se ajusta al espacio que dejan los botones (no los aprieta).
+            HearMeUIFactory.SetLayoutSize(texts.gameObject, preferredWidth: 10f, flexibleWidth: 1f);
+            HearMeUIFactory.CreateText("Title", texts, "Tiempo objetivo alcanzado", 28f, HearMePalette.TextPrimary, FontStyles.Bold);
+            TextMeshProUGUI message = HearMeUIFactory.CreateText("Message", texts, "—", 21f, HearMePalette.TextSoft);
+
+            Button keepGoing = HearMeUIFactory.CreateButton("ContinueButton", card.transform, "Seguir exponiendo", HearMeButtonStyle.Secondary, 68f);
+            HearMeUIFactory.SetLayoutSize(keepGoing.gameObject, preferredWidth: 290f, preferredHeight: 68f, flexibleWidth: 0f).minWidth = 290f;
+            Button finish = HearMeUIFactory.CreateButton("PromptFinishButton", card.transform, "Finalizar", HearMeButtonStyle.Primary, 68f);
+            HearMeUIFactory.SetLayoutSize(finish.gameObject, preferredWidth: 210f, preferredHeight: 68f, flexibleWidth: 0f).minWidth = 210f;
+
+            var prompt = canvasRoot.gameObject.AddComponent<TargetReachedPrompt>();
+            HearMeSceneUtility.Wire(prompt, "panel", panel);
+            HearMeSceneUtility.Wire(prompt, "session", session);
+            HearMeSceneUtility.Wire(prompt, "messageLabel", message);
+            HearMeSceneUtility.Wire(prompt, "continueButton", keepGoing);
+            HearMeSceneUtility.Wire(prompt, "finishButton", finish);
+            return prompt;
+        }
+    }
+}

@@ -58,13 +58,20 @@ namespace HearMe.UI
                 {
                     hintText.text = "Desliza el dedo sobre la sala para mirar al público.";
                 }
+            }
+        }
 
-                notice.Show("Auditorio listo. Toca «Iniciar exposición» cuando estés preparado.");
-            }
-            else
-            {
-                notice.Show("Auditorio listo. Pulsa «Iniciar exposición» (o Espacio) cuando estés preparado.");
-            }
+        /// <summary>Se llama al cerrar la pantalla de preparación.</summary>
+        public void ShowReadyNotice()
+        {
+            ShowNotice(InputHints.IsTouchDevice
+                ? "Auditorio listo. Toca «Iniciar exposición» cuando estés preparado."
+                : "Auditorio listo. Pulsa «Iniciar exposición» (o Espacio) cuando estés preparado.");
+        }
+
+        public void ShowNotice(string message)
+        {
+            notice.Show(message);
         }
 
         /// <summary>Lleva la cámara a la vista del orador (al iniciar la exposición).</summary>

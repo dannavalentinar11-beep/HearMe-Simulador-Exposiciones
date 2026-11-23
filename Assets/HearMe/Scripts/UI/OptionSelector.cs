@@ -113,6 +113,12 @@ namespace HearMe.UI
                 colors.pressedColor = selected ? HearMePalette.TurquoiseDark : HearMePalette.VioletDeep;
                 colors.selectedColor = colors.highlightedColor;
                 button.colors = colors;
+                // La transición de color solo se reaplica al cambiar de estado (hover, clic):
+                // se fuerza el tono nuevo para que la opción elegida se vea al instante.
+                if (button.targetGraphic != null)
+                {
+                    button.targetGraphic.CrossFadeColor(colors.normalColor * colors.colorMultiplier, 0f, true, true);
+                }
 
                 if (labels[i] != null)
                 {

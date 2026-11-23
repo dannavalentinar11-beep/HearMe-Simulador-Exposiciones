@@ -30,6 +30,17 @@ Las escenas se generan con código (menú **HearMe > Construir escena**) y queda
 
 Ensamblados: `HearMe.Runtime` (UI, TextMeshPro, Input System) y `HearMe.Editor` (solo Editor; además URP).
 
+## HearMe 2.0 — Módulo 1 (interfaz y sesión)
+- Paleta 2.0 en `HearMePalette`: #10182B, #192C4A, #7765C5, #4DD6C8, #FFFFFF, #E7EAF0.
+- Duraciones 1, 3, 5, 10, 15 y 20 min; modalidad «Presentación libre» (selector en 2 filas).
+- **Preparación antes de comenzar** (`PreparationPanel`): al entrar al auditorio resume la configuración y da
+  pautas fijas según modalidad, duración y dificultad. «Estoy listo» habilita Iniciar; «Cambiar configuración» vuelve.
+- **Tiempo** (`PracticeSessionController` + `SessionControlsView`): muestra «Quedan mm:ss», avisa 30 s antes del
+  objetivo y al alcanzarlo abre `TargetReachedPrompt` («Seguir exponiendo» / «Finalizar»). Nunca finaliza sola;
+  pasado el objetivo muestra «+mm:ss sobre el objetivo».
+- Resultados: «Tu exposición ha terminado / Analicemos cómo lo hiciste.»
+- Plan completo y auditoría: `Plan_HearMe_2.0.md`. Clave de IA: `Guia_Clave_Gemini.md`.
+
 ## Controles en el auditorio
 - **Iniciar exposición** o **Espacio**: comienza el temporizador y pasa a la vista del orador.
 - **Pausar / Continuar** o **Espacio**; **Esc** pausa.

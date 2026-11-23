@@ -26,7 +26,7 @@ namespace HearMe.Practice
         /// <summary>Diferencia en segundos con el objetivo (positivo = se pasó del tiempo).</summary>
         public double DifferenceSeconds => durationSeconds - TargetSeconds;
 
-        /// <summary>Margen para considerar que se cumplió el objetivo: 10 % del objetivo o 15 s.</summary>
-        public double ToleranceSeconds => Math.Max(15.0, TargetSeconds * 0.1);
+        /// <summary>Margen para considerar que se cumplió el objetivo: 10 % del objetivo, mínimo 10 s (práctica de 1 min).</summary>
+        public double ToleranceSeconds => Math.Max(10.0, TargetSeconds * 0.1);
     }
 }

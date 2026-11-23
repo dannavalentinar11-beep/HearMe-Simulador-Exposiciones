@@ -10,17 +10,53 @@ namespace HearMe.Practice
     /// </summary>
     public class PracticeSessionController : MonoBehaviour
     {
+        /// <summary>Segundos antes del objetivo en los que se avisa al estudiante.</summary>
+        public const double WarningBeforeTargetSeconds = 30.0;
+
         private readonly PracticeTimer timer = new PracticeTimer();
         private DateTime startedAt;
+        private bool warningRaised;
+        private bool targetRaised;
 
         public event Action<PracticeSessionState> StateChanged;
+
+        /// <summary>Quedan 30 s para el tiempo objetivo (se emite una vez por sesión).</summary>
+        public event Action RemainingWarning;
+
+        /// <summary>Se alcanzó el tiempo objetivo. La sesión sigue: el estudiante decide si continuar o finalizar.</summary>
+        public event Action TargetReached;
 
         public PracticeSessionState State { get; private set; } = PracticeSessionState.Ready;
         public double ElapsedSeconds => timer.ElapsedSeconds(Now);
         public double TargetSeconds => PracticeSessionStore.ActiveConfig.targetMinutes * 60.0;
+        public double RemainingSeconds => TargetSeconds - ElapsedSeconds;
+        public bool IsOvertime => State != PracticeSessionState.Ready && RemainingSeconds < 0;
         public int PauseCount => timer.PauseCount;
 
         private static double Now => Time.realtimeSinceStartupAsDouble;
+
+        private void Update()
+        {
+            if (State != PracticeSessionState.Running)
+            {
+                return;
+            }
+
+            double remaining = RemainingSeconds;
+            if (!warningRaised && remaining <= WarningBeforeTargetSeconds && remaining > 0 && TargetSeconds > WarningBeforeTargetSeconds)
+            {
+                warningRaised = true;
+                RemainingWarning?.Invoke();
+            }
+
+            if (!targetRaised && remaining <= 0)
+            {
+                targetRaised = true;
+                warningRaised = true;
+                Debug.Log($"[HearMe] Tiempo objetivo alcanzado ({PracticeFormat.Duration(TargetSeconds)}). La sesión continúa.");
+                TargetReached?.Invoke();
+            }
+        }
 
         public void StartSession()
         {
