@@ -60,7 +60,7 @@ namespace HearMe.EditorTools
             HearMeUIFactory.CreateText("Title", header, "Historial de prácticas", 48f, HearMePalette.TextPrimary, FontStyles.Bold);
             TextMeshProUGUI evolution = HearMeUIFactory.CreateText("Evolution", header, "—", 22f, HearMePalette.TextSoft);
 
-            Button back = HearMeUIFactory.CreateButton("BackButton", root, "Volver al menú", HearMeButtonStyle.Secondary, 72f);
+            Button back = HearMeUIFactory.CreateButton("BackButton", root, HearMeIcons.Label(HearMeIcons.Back, "Volver al menú"), HearMeButtonStyle.Secondary, 72f);
             HearMeUIFactory.Place((RectTransform)back.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -70f), new Vector2(300f, 72f));
 
             // Lista (izquierda).
@@ -97,13 +97,13 @@ namespace HearMe.EditorTools
             HorizontalLayoutGroup actionsRow = HearMeUIFactory.AddHorizontalLayout(actions.gameObject, 14f);
             actionsRow.childForceExpandWidth = false;
             HearMeUIFactory.SetLayoutSize(actions.gameObject, preferredHeight: 60f, flexibleWidth: 1f);
-            Button play = HearMeUIFactory.CreateButton("PlayButton", actions, "Escuchar mi audio", HearMeButtonStyle.Primary, 60f);
+            Button play = HearMeUIFactory.CreateButton("PlayButton", actions, HearMeIcons.Label(HearMeIcons.Headphones, "Escuchar mi audio"), HearMeButtonStyle.Primary, 60f);
             play.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
             HearMeUIFactory.SetLayoutSize(play.gameObject, preferredWidth: 280f, preferredHeight: 60f, flexibleWidth: 0f);
-            Button script = HearMeUIFactory.CreateButton("ScriptButton", actions, "Abrir guion", HearMeButtonStyle.Secondary, 60f);
+            Button script = HearMeUIFactory.CreateButton("ScriptButton", actions, HearMeIcons.Label(HearMeIcons.Document, "Abrir guion"), HearMeButtonStyle.Secondary, 60f);
             script.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
             HearMeUIFactory.SetLayoutSize(script.gameObject, preferredWidth: 220f, preferredHeight: 60f, flexibleWidth: 0f);
-            Button delete = HearMeUIFactory.CreateButton("DeleteButton", actions, "Borrar práctica", HearMeButtonStyle.Ghost, 60f);
+            Button delete = HearMeUIFactory.CreateButton("DeleteButton", actions, HearMeIcons.Label(HearMeIcons.Delete, "Borrar práctica"), HearMeButtonStyle.Ghost, 60f);
             delete.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
             HearMeUIFactory.SetLayoutSize(delete.gameObject, preferredWidth: 240f, preferredHeight: 60f, flexibleWidth: 0f);
 

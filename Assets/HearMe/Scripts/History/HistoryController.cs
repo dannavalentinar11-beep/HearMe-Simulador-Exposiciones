@@ -93,7 +93,9 @@ namespace HearMe.History
         {
             if (selected != null && playButtonLabel != null)
             {
-                playButtonLabel.text = audioSource.isPlaying ? "Detener audio" : "Escuchar mi audio";
+                playButtonLabel.text = audioSource.isPlaying
+                    ? HearMeIcons.Label(HearMeIcons.Stop, "Detener audio")
+                    : HearMeIcons.Label(HearMeIcons.Headphones, "Escuchar mi audio");
             }
         }
 

@@ -160,14 +160,21 @@ namespace HearMe.EditorTools
             return image;
         }
 
+        /// <summary>
+        /// Texto con la tipografía de HearMe: Sora para títulos (negrita de 30 px o más), Inter SemiBold para etiquetas
+        /// en negrita e Inter Regular para el resto. La negrita usa el peso real de la fuente, no negrita simulada.
+        /// </summary>
         public static TextMeshProUGUI CreateText(string name, Transform parent, string text, float size, Color color,
             FontStyles style = FontStyles.Normal, TextAlignmentOptions alignment = TextAlignmentOptions.Left)
         {
             RectTransform rect = CreateRect(name, parent);
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            if (TMP_Settings.defaultFontAsset != null)
+            bool bold = (style & FontStyles.Bold) != 0;
+            TMP_FontAsset font = bold ? (size >= 30f ? HearMeFonts.Heading : HearMeFonts.BodySemi) : HearMeFonts.Body;
+            if (font != null)
             {
-                label.font = TMP_Settings.defaultFontAsset;
+                label.font = font;
+                style &= ~FontStyles.Bold;
             }
 
             label.text = text;
@@ -178,6 +185,36 @@ namespace HearMe.EditorTools
             label.textWrappingMode = TextWrappingModes.Normal;
             label.raycastTarget = false;
             return label;
+        }
+
+        /// <summary>
+        /// Fondo del menú: renderizado del auditorio 3D con un velo azul noche (más opaco a la izquierda, donde va el texto)
+        /// y los brillos de la marca. Si no se puede renderizar, usa el fondo común.
+        /// </summary>
+        public static void CreateHeroBackdrop(Transform root)
+        {
+            Sprite photo = HearMeMenuBackdrop.GetOrRender();
+            if (photo == null)
+            {
+                CreateBackdrop(root);
+                return;
+            }
+
+            Image image = CreateImage("AuditoriumPhoto", root, photo, Color.white);
+            Stretch(image.rectTransform);
+            var fitter = image.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = photo.rect.width / photo.rect.height;
+
+            Image tint = CreateImage("Tint", root, null, HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.45f));
+            Stretch(tint.rectTransform);
+            Image scrim = CreateImage("Scrim", root, HearMeSpriteGenerator.Scrim, HearMePalette.NightDeep);
+            Stretch(scrim.rectTransform);
+
+            Image violetGlow = CreateImage("GlowViolet", root, HearMeSpriteGenerator.Glow, HearMePalette.WithAlpha(HearMePalette.Violet, 0.35f));
+            Place(violetGlow.rectTransform, new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-200f, -120f), new Vector2(1000f, 1000f));
+            Image turquoiseGlow = CreateImage("GlowTurquoise", root, HearMeSpriteGenerator.Glow, HearMePalette.WithAlpha(HearMePalette.Turquoise, 0.16f));
+            Place(turquoiseGlow.rectTransform, new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(160f, 100f), new Vector2(900f, 900f));
         }
 
         /// <summary>Fondo común de las pantallas: degradado azul noche con brillos violeta y turquesa.</summary>
@@ -197,14 +234,54 @@ namespace HearMe.EditorTools
                 new Vector2(180f, 120f), new Vector2(900f, 900f));
         }
 
-        /// <summary>Tarjeta con fondo redondeado y layout vertical.</summary>
+        /// <summary>
+        /// Tarjeta «de cristal»: sombra difusa, relleno translúcido, brillo superior y borde fino, con layout vertical.
+        /// La imagen devuelta es la raíz (transparente, recibe clics); el aspecto lo dan capas que no afectan al layout.
+        /// </summary>
         public static Image CreateCard(string name, Transform parent, RectOffset padding, float spacing)
         {
-            Image card = CreateImage(name, parent, HearMeSpriteGenerator.Rounded,
-                HearMePalette.WithAlpha(HearMePalette.Night, 0.92f), sliced: true, raycastTarget: true);
-            card.pixelsPerUnitMultiplier = 0.6f;
+            Image card = CreateImage(name, parent, HearMeSpriteGenerator.Rounded, new Color(1f, 1f, 1f, 0f), sliced: true, raycastTarget: true);
+            AddSurface(card.rectTransform, HearMePalette.WithAlpha(HearMePalette.Night, 0.86f), shadow: true, border: true, sheen: true, pixelsPerUnit: 0.6f);
             AddVerticalLayout(card.gameObject, spacing, padding);
             return card;
+        }
+
+        /// <summary>Capas decorativas detrás del contenido (ignoradas por los layouts).</summary>
+        public static Image AddSurface(RectTransform target, Color fill, bool shadow, bool border, bool sheen, float pixelsPerUnit = 1f,
+            float shadowAlpha = 0.45f, Color? borderColor = null)
+        {
+            int index = 0;
+            if (shadow)
+            {
+                Image s = Layer("Shadow", target, HearMeSpriteGenerator.Shadow, new Color(0f, 0f, 0f, shadowAlpha), index++);
+                float pad = HearMeSpriteGenerator.ShadowPadding;
+                s.rectTransform.offsetMin = new Vector2(-pad, -pad - 10f);
+                s.rectTransform.offsetMax = new Vector2(pad, pad - 10f);
+            }
+
+            Image fillImage = Layer("Fill", target, HearMeSpriteGenerator.Rounded, fill, index++);
+            fillImage.pixelsPerUnitMultiplier = pixelsPerUnit;
+
+            // «sheen» se conserva en la firma por compatibilidad: un brillo con borde duro a media altura
+            // se veía como un corte en las tarjetas, así que el volumen lo dan solo la sombra y el borde.
+            _ = sheen;
+
+            if (border)
+            {
+                Image line = Layer("Border", target, HearMeSpriteGenerator.Outline, borderColor ?? new Color(1f, 1f, 1f, 0.09f), index);
+                line.pixelsPerUnitMultiplier = pixelsPerUnit;
+            }
+
+            return fillImage;
+        }
+
+        private static Image Layer(string name, RectTransform parent, Sprite sprite, Color color, int siblingIndex)
+        {
+            Image image = CreateImage(name, parent, sprite, color, sliced: true);
+            Stretch(image.rectTransform);
+            image.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            image.transform.SetSiblingIndex(siblingIndex);
+            return image;
         }
 
         // ---------- Controles ----------
@@ -213,6 +290,7 @@ namespace HearMe.EditorTools
         {
             Image background = CreateImage(name, parent, HearMeSpriteGenerator.Rounded, HearMePalette.NightDeep, sliced: true, raycastTarget: true);
             SetLayoutSize(background.gameObject, preferredHeight: height);
+            Layer("Border", background.rectTransform, HearMeSpriteGenerator.Outline, new Color(1f, 1f, 1f, 0.12f), 0);
             var input = background.gameObject.AddComponent<TMP_InputField>();
 
             RectTransform textArea = CreateRect("Text Area", background.transform);
@@ -330,9 +408,21 @@ namespace HearMe.EditorTools
                     break;
             }
 
-            Image background = CreateImage(name, parent, HearMeSpriteGenerator.Rounded, Color.white, sliced: true, raycastTarget: true);
+            // Raíz transparente (recibe clics y se escala); el color lo da la capa «Fill», que es el gráfico de la transición.
+            Image background = CreateImage(name, parent, HearMeSpriteGenerator.Rounded, new Color(1f, 1f, 1f, 0f), sliced: true, raycastTarget: true);
+            Image fillLayer = AddSurface(background.rectTransform, Color.white,
+                shadow: style == HearMeButtonStyle.Primary, border: style == HearMeButtonStyle.Secondary,
+                sheen: style == HearMeButtonStyle.Primary, shadowAlpha: 0.35f,
+                borderColor: new Color(1f, 1f, 1f, 0.10f));
+            if (style == HearMeButtonStyle.Primary)
+            {
+                // Halo turquesa suave bajo el botón principal.
+                Image glow = background.transform.Find("Shadow").GetComponent<Image>();
+                glow.color = HearMePalette.WithAlpha(HearMePalette.Turquoise, 0.28f);
+            }
+
             var button = background.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
+            button.targetGraphic = fillLayer;
             button.transition = Selectable.Transition.ColorTint;
             button.colors = new ColorBlock
             {
@@ -348,8 +438,8 @@ namespace HearMe.EditorTools
             background.gameObject.AddComponent<UIButtonFeedback>();
             SetLayoutSize(background.gameObject, preferredHeight: height);
 
-            TextMeshProUGUI text = CreateText("Label", background.transform, label, 28f, textColor,
-                style == HearMeButtonStyle.Primary ? FontStyles.Bold : FontStyles.Normal, TextAlignmentOptions.Center);
+            TextMeshProUGUI text = CreateText("Label", background.transform, label, 27f, textColor, FontStyles.Normal, TextAlignmentOptions.Center);
+            text.font = style == HearMeButtonStyle.Primary ? HearMeFonts.HeadingSemi : HearMeFonts.BodyMedium;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             Stretch(text.rectTransform, 8f);
             return button;
@@ -412,6 +502,8 @@ namespace HearMe.EditorTools
             Image box = CreateImage("Box", root, rounded, HearMePalette.NightDeep, sliced: true, raycastTarget: true);
             box.pixelsPerUnitMultiplier = 2f;
             SetLayoutSize(box.gameObject, preferredWidth: 44f, preferredHeight: 44f);
+            Image boxBorder = Layer("Border", box.rectTransform, HearMeSpriteGenerator.Outline, new Color(1f, 1f, 1f, 0.22f), 0);
+            boxBorder.pixelsPerUnitMultiplier = 2f;
 
             Image check = CreateImage("Checkmark", box.transform, rounded, HearMePalette.Turquoise, sliced: true);
             check.pixelsPerUnitMultiplier = 3f;
@@ -432,7 +524,8 @@ namespace HearMe.EditorTools
 
         public static NoticeToast CreateToast(Transform parent)
         {
-            Image card = CreateImage("NoticeToast", parent, HearMeSpriteGenerator.Rounded, HearMePalette.NightSurface, sliced: true);
+            Image card = CreateImage("NoticeToast", parent, HearMeSpriteGenerator.Rounded, new Color(1f, 1f, 1f, 0f), sliced: true);
+            AddSurface(card.rectTransform, HearMePalette.WithAlpha(HearMePalette.NightSurface, 0.97f), shadow: true, border: true, sheen: false);
             Place(card.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(860f, 84f));
             card.gameObject.AddComponent<CanvasGroup>();
             var toast = card.gameObject.AddComponent<NoticeToast>();
@@ -461,8 +554,9 @@ namespace HearMe.EditorTools
             overlay.gameObject.AddComponent<CanvasGroup>();
             var panel = overlay.gameObject.AddComponent<UIPanel>();
 
-            Image card = CreateImage("Card", overlay.transform, HearMeSpriteGenerator.Rounded, HearMePalette.Night, sliced: true, raycastTarget: true);
-            card.pixelsPerUnitMultiplier = 0.6f;
+            Image card = CreateImage("Card", overlay.transform, HearMeSpriteGenerator.Rounded, new Color(1f, 1f, 1f, 0f), sliced: true, raycastTarget: true);
+            AddSurface(card.rectTransform, HearMePalette.WithAlpha(HearMePalette.Night, 0.97f), shadow: true, border: true, sheen: true,
+                pixelsPerUnit: 0.6f, shadowAlpha: 0.6f);
             Place(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, cardSize);
             // expandWidth=false: solo los hijos con flexibleWidth=1 ocupan todo el ancho.
             AddVerticalLayout(card.gameObject, 28f, new RectOffset(64, 64, 56, 56), expandWidth: false);

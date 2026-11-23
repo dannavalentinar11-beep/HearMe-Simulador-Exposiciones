@@ -125,9 +125,9 @@ namespace HearMe.EditorTools
             HearMeUIFactory.Place(actions, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -40f), new Vector2(472f, 64f));
             HorizontalLayoutGroup layout = HearMeUIFactory.AddHorizontalLayout(actions.gameObject, 12f, TextAnchor.MiddleRight);
             layout.childForceExpandWidth = false;
-            Button view = HearMeUIFactory.CreateButton("ViewButton", actions, "Ver la sala", HearMeButtonStyle.Secondary, 64f);
+            Button view = HearMeUIFactory.CreateButton("ViewButton", actions, HearMeIcons.Label(HearMeIcons.Eye, "Ver la sala"), HearMeButtonStyle.Secondary, 64f);
             HearMeUIFactory.SetLayoutSize(view.gameObject, preferredWidth: 280f, preferredHeight: 64f, flexibleWidth: 0f);
-            Button exit = HearMeUIFactory.CreateButton("ExitButton", actions, "Salir", HearMeButtonStyle.Secondary, 64f);
+            Button exit = HearMeUIFactory.CreateButton("ExitButton", actions, HearMeIcons.Label(HearMeIcons.Logout, "Salir"), HearMeButtonStyle.Secondary, 64f);
             HearMeUIFactory.SetLayoutSize(exit.gameObject, preferredWidth: 180f, preferredHeight: 64f, flexibleWidth: 0f);
 
             // Indicación para mirar alrededor (debajo de los datos de la práctica).

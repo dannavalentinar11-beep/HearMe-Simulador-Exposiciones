@@ -172,7 +172,9 @@ namespace HearMe.UI
             startButton.gameObject.SetActive(state == PracticeSessionState.Ready);
             pauseButton.gameObject.SetActive(state == PracticeSessionState.Running || state == PracticeSessionState.Paused);
             finishButton.gameObject.SetActive(state == PracticeSessionState.Running || state == PracticeSessionState.Paused);
-            pauseButtonLabel.text = state == PracticeSessionState.Paused ? "Continuar" : "Pausar";
+            pauseButtonLabel.text = state == PracticeSessionState.Paused
+                ? HearMeIcons.Label(HearMeIcons.Play, "Continuar")
+                : HearMeIcons.Label(HearMeIcons.Pause, "Pausar");
             hud.SetExitAvailable(state == PracticeSessionState.Ready);
 
             switch (state)

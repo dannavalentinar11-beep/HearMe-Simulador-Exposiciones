@@ -39,7 +39,8 @@ namespace HearMe.EditorTools
             Transform card = body.parent;
             TextMeshProUGUI eyebrow = HearMeUIFactory.CreateText("Eyebrow", card, "PREPARACIÓN", 18f, HearMePalette.Turquoise, FontStyles.Bold);
             eyebrow.characterSpacing = 12f;
-            eyebrow.transform.SetSiblingIndex(1); // Entre la barra de acento y el título.
+            // Entre la barra de acento y el título (después de las capas de fondo de la tarjeta).
+            eyebrow.transform.SetSiblingIndex(card.Find("Accent").GetSiblingIndex() + 1);
 
             // Dos columnas: resumen de la configuración y pautas.
             RectTransform columns = HearMeUIFactory.CreateRect("Columns", body);
@@ -71,9 +72,9 @@ namespace HearMe.EditorTools
             HorizontalLayoutGroup footerLayout = HearMeUIFactory.AddHorizontalLayout(footer.gameObject, 16f, TextAnchor.MiddleRight);
             footerLayout.childForceExpandWidth = false;
             HearMeUIFactory.SetLayoutSize(footer.gameObject, preferredHeight: 76f, flexibleWidth: 1f);
-            Button change = HearMeUIFactory.CreateButton("ChangeButton", footer, "Cambiar configuración", HearMeButtonStyle.Ghost, 76f);
+            Button change = HearMeUIFactory.CreateButton("ChangeButton", footer, HearMeIcons.Label(HearMeIcons.Settings, "Cambiar configuración"), HearMeButtonStyle.Ghost, 76f);
             HearMeUIFactory.SetLayoutSize(change.gameObject, preferredWidth: 330f, preferredHeight: 76f, flexibleWidth: 0f);
-            Button ready = HearMeUIFactory.CreateButton("ReadyButton", footer, "Estoy listo", HearMeButtonStyle.Primary, 76f);
+            Button ready = HearMeUIFactory.CreateButton("ReadyButton", footer, HearMeIcons.Label(HearMeIcons.Check, "Estoy listo"), HearMeButtonStyle.Primary, 76f);
             HearMeUIFactory.SetLayoutSize(ready.gameObject, preferredWidth: 300f, preferredHeight: 76f, flexibleWidth: 0f);
 
             var controller = canvasRoot.gameObject.AddComponent<PreparationPanel>();
@@ -186,8 +187,9 @@ namespace HearMe.EditorTools
         private static TargetReachedPrompt BuildTargetPrompt(Transform canvasRoot, PracticeSessionController session)
         {
             Image card = HearMeUIFactory.CreateImage("TargetReachedPrompt", canvasRoot, HearMeSpriteGenerator.Rounded,
-                HearMePalette.NightSurface, sliced: true, raycastTarget: true);
-            card.pixelsPerUnitMultiplier = 0.6f;
+                new Color(1f, 1f, 1f, 0f), sliced: true, raycastTarget: true);
+            HearMeUIFactory.AddSurface(card.rectTransform, HearMePalette.WithAlpha(HearMePalette.NightSurface, 0.97f), shadow: true, border: true,
+                sheen: true, pixelsPerUnit: 0.6f);
             HearMeUIFactory.Place(card.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 206f), new Vector2(1180f, 150f));
             card.gameObject.AddComponent<CanvasGroup>();
             var panel = card.gameObject.AddComponent<UIPanel>();
@@ -209,9 +211,9 @@ namespace HearMe.EditorTools
             HearMeUIFactory.CreateText("Title", texts, "Tiempo objetivo alcanzado", 28f, HearMePalette.TextPrimary, FontStyles.Bold);
             TextMeshProUGUI message = HearMeUIFactory.CreateText("Message", texts, "—", 21f, HearMePalette.TextSoft);
 
-            Button keepGoing = HearMeUIFactory.CreateButton("ContinueButton", card.transform, "Seguir exponiendo", HearMeButtonStyle.Secondary, 68f);
+            Button keepGoing = HearMeUIFactory.CreateButton("ContinueButton", card.transform, HearMeIcons.Label(HearMeIcons.Speaker, "Seguir exponiendo"), HearMeButtonStyle.Secondary, 68f);
             HearMeUIFactory.SetLayoutSize(keepGoing.gameObject, preferredWidth: 290f, preferredHeight: 68f, flexibleWidth: 0f).minWidth = 290f;
-            Button finish = HearMeUIFactory.CreateButton("PromptFinishButton", card.transform, "Finalizar", HearMeButtonStyle.Primary, 68f);
+            Button finish = HearMeUIFactory.CreateButton("PromptFinishButton", card.transform, HearMeIcons.Label(HearMeIcons.Flag, "Finalizar"), HearMeButtonStyle.Primary, 68f);
             HearMeUIFactory.SetLayoutSize(finish.gameObject, preferredWidth: 210f, preferredHeight: 68f, flexibleWidth: 0f).minWidth = 210f;
 
             var prompt = canvasRoot.gameObject.AddComponent<TargetReachedPrompt>();

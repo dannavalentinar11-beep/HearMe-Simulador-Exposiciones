@@ -39,12 +39,12 @@ namespace HearMe.EditorTools
         // Sube la versión cuando cambie el generador de una escena.
         private static readonly SceneBuilder[] Builders =
         {
-            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 5, "Paleta HearMe 2.0; sesión en segundo plano; conexión con el servidor local.", MainMenuSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 3, "Paleta 2.0, duración de 1 min y «Presentación libre».", PracticeSetupSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 12, "Micrófono: consentimiento, prueba de nivel, indicador de grabación.", AuditoriumSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.ResultsScene, 5, "Transcripción con Gemini, métricas y acceso al análisis con IA.", ResultsSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AnalysisScene, 2, "Análisis con IA y guion mejorado descargable.", AnalysisSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.HistoryScene, 1, "Historial de prácticas con audio, análisis y evolución.", HistorySceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 8, "Paleta HearMe 2.0; sesión en segundo plano; conexión con el servidor local.", MainMenuSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 5, "Paleta 2.0, duración de 1 min y «Presentación libre».", PracticeSetupSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 15, "Micrófono: consentimiento, prueba de nivel, indicador de grabación.", AuditoriumSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.ResultsScene, 8, "Transcripción con Gemini, métricas y acceso al análisis con IA.", ResultsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AnalysisScene, 4, "Análisis con IA y guion mejorado descargable.", AnalysisSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.HistoryScene, 3, "Historial de prácticas con audio, análisis y evolución.", HistorySceneBuilder.BuildWithoutPrompt),
         };
 
         /// <summary>

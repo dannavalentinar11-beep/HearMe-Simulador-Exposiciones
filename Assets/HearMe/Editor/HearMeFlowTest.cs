@@ -132,7 +132,7 @@ namespace HearMe.EditorTools
                     break;
                 case 6:
                     Check(Text("State").Contains("PAUSA"), "Estado 'En pausa' tras pausar");
-                    Check(Text("Label", "PauseButton") == "Continuar", "El botón cambia a 'Continuar'");
+                    Check(Text("Label", "PauseButton").EndsWith("Continuar"), "El botón cambia a 'Continuar'");
                     SessionState.SetString(DataKey, Text("Timer"));
                     Next(7, 2.5f);
                     break;

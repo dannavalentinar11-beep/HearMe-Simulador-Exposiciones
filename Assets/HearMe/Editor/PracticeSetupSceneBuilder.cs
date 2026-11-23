@@ -79,7 +79,7 @@ namespace HearMe.EditorTools
 
         private static Button CreateHeader(Transform content)
         {
-            Button back = HearMeUIFactory.CreateButton("BackButton", content, "←  Volver al menú", HearMeButtonStyle.Ghost, 52f);
+            Button back = HearMeUIFactory.CreateButton("BackButton", content, HearMeIcons.Label(HearMeIcons.Back, "Volver al menú"), HearMeButtonStyle.Ghost, 52f);
             back.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
             HearMeUIFactory.Place((RectTransform)back.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(100f, -36f), new Vector2(260f, 52f));
 
@@ -166,7 +166,7 @@ namespace HearMe.EditorTools
             Stretchy(HearMeUIFactory.CreateText("Note", card.transform,
                 "La duración objetivo es una referencia: el temporizador registrará tu tiempo real.", 20f, HearMePalette.TextMuted));
 
-            Button start = HearMeUIFactory.CreateButton("StartButton", card.transform, "Comenzar práctica", HearMeButtonStyle.Primary, 80f);
+            Button start = HearMeUIFactory.CreateButton("StartButton", card.transform, HearMeIcons.Label(HearMeIcons.Forward, "Comenzar práctica"), HearMeButtonStyle.Primary, 80f);
             HearMeUIFactory.SetLayoutSize(start.gameObject, preferredHeight: 80f, flexibleWidth: 1f);
 
             HearMeSceneUtility.Wire(controller, "summaryTopic", topic);

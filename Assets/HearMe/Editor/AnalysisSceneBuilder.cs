@@ -61,7 +61,7 @@ namespace HearMe.EditorTools
             topic.textWrappingMode = TextWrappingModes.NoWrap;
             topic.overflowMode = TextOverflowModes.Ellipsis;
 
-            Button back = HearMeUIFactory.CreateButton("BackButton", root, "Volver a resultados", HearMeButtonStyle.Secondary, 72f);
+            Button back = HearMeUIFactory.CreateButton("BackButton", root, HearMeIcons.Label(HearMeIcons.Back, "Volver a resultados"), HearMeButtonStyle.Secondary, 72f);
             HearMeUIFactory.Place((RectTransform)back.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -70f), new Vector2(320f, 72f));
 
             // Estado (cargando / error) centrado.
@@ -71,7 +71,7 @@ namespace HearMe.EditorTools
             HearMeUIFactory.FitVertically(statusBox.gameObject);
             TextMeshProUGUI status = HearMeUIFactory.CreateText("Status", statusBox, "—", 30f, HearMePalette.TextSoft, alignment: TextAlignmentOptions.Center);
             HearMeUIFactory.SetLayoutSize(status.gameObject, preferredWidth: 1200f);
-            Button retry = HearMeUIFactory.CreateButton("RetryButton", statusBox, "Reintentar", HearMeButtonStyle.Primary, 72f);
+            Button retry = HearMeUIFactory.CreateButton("RetryButton", statusBox, HearMeIcons.Label(HearMeIcons.Refresh, "Reintentar"), HearMeButtonStyle.Primary, 72f);
             HearMeUIFactory.SetLayoutSize(retry.gameObject, preferredWidth: 280f, preferredHeight: 72f, flexibleWidth: 0f);
 
             // Contenido con desplazamiento.
@@ -85,8 +85,22 @@ namespace HearMe.EditorTools
             HearMeUIFactory.SetLayoutSize(scoreCard.gameObject, preferredWidth: 480f, flexibleWidth: 0f).minWidth = 480f;
             TextMeshProUGUI scoreCaption = HearMeUIFactory.CreateText("Caption", scoreCard.transform, "PUNTUACIÓN ORIENTATIVA", 18f, HearMePalette.TextMuted, FontStyles.Bold);
             scoreCaption.characterSpacing = 8f;
-            TextMeshProUGUI score = HearMeUIFactory.CreateText("OverallScore", scoreCard.transform, "—", 140f, HearMePalette.Turquoise, FontStyles.Bold);
+            // Anillo de puntuación: pista violeta + relleno radial turquesa + número al centro.
+            RectTransform ringBox = HearMeUIFactory.CreateRect("ScoreRingBox", scoreCard.transform);
+            HearMeUIFactory.SetLayoutSize(ringBox.gameObject, preferredWidth: 280f, preferredHeight: 280f, flexibleWidth: 0f);
+            Image track = HearMeUIFactory.CreateImage("RingTrack", ringBox, HearMeSpriteGenerator.Ring, HearMePalette.VioletMuted);
+            HearMeUIFactory.Place(track.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260f, 260f));
+            Image ring = HearMeUIFactory.CreateImage("ScoreRing", ringBox, HearMeSpriteGenerator.Ring, HearMePalette.Turquoise);
+            HearMeUIFactory.Place(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260f, 260f));
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = true;
+            ring.fillAmount = 0f;
+            TextMeshProUGUI score = HearMeUIFactory.CreateText("OverallScore", ringBox, "—", 96f, HearMePalette.TextPrimary, FontStyles.Bold,
+                TextAlignmentOptions.Center);
             score.textWrappingMode = TextWrappingModes.NoWrap;
+            HearMeUIFactory.Place(score.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260f, 140f));
             HearMeUIFactory.CreateText("Note", scoreCard.transform,
                 "Promedio de los criterios que se pudieron medir. Un criterio «No disponible» no suma ni resta.", 20f, HearMePalette.TextMuted);
 
@@ -109,11 +123,11 @@ namespace HearMe.EditorTools
             HorizontalLayoutGroup scriptRow = HearMeUIFactory.AddHorizontalLayout(scriptButtons.gameObject, 16f);
             scriptRow.childForceExpandWidth = false;
             HearMeUIFactory.SetLayoutSize(scriptButtons.gameObject, preferredHeight: 68f, flexibleWidth: 1f);
-            Button generate = HearMeUIFactory.CreateButton("ScriptGenerateButton", scriptButtons, "Generar guion mejorado", HearMeButtonStyle.Primary, 68f);
+            Button generate = HearMeUIFactory.CreateButton("ScriptGenerateButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Sparkle, "Generar guion mejorado"), HearMeButtonStyle.Primary, 68f);
             HearMeUIFactory.SetLayoutSize(generate.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
-            Button download = HearMeUIFactory.CreateButton("ScriptDownloadButton", scriptButtons, "Descargar guion (.txt)", HearMeButtonStyle.Primary, 68f);
+            Button download = HearMeUIFactory.CreateButton("ScriptDownloadButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Download, "Descargar guion (.txt)"), HearMeButtonStyle.Primary, 68f);
             HearMeUIFactory.SetLayoutSize(download.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
-            Button folder = HearMeUIFactory.CreateButton("ScriptFolderButton", scriptButtons, "Abrir carpeta de guiones", HearMeButtonStyle.Secondary, 68f);
+            Button folder = HearMeUIFactory.CreateButton("ScriptFolderButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Folder, "Abrir carpeta de guiones"), HearMeButtonStyle.Secondary, 68f);
             HearMeUIFactory.SetLayoutSize(folder.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
 
             TextMeshProUGUI footer = HearMeUIFactory.CreateText("Footer", content, "—", 19f, HearMePalette.TextMuted);
@@ -125,6 +139,7 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "backButton", back);
             HearMeSceneUtility.Wire(controller, "scrollRoot", scrollRoot);
             HearMeSceneUtility.Wire(controller, "overallScoreLabel", score);
+            HearMeSceneUtility.Wire(controller, "scoreRing", ring);
             HearMeSceneUtility.Wire(controller, "criteriaLabel", criteria);
             HearMeSceneUtility.Wire(controller, "overviewBody", overview);
             HearMeSceneUtility.Wire(controller, "structureBody", structure);

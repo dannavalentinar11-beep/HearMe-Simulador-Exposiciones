@@ -31,6 +31,7 @@ namespace HearMe.Results
         [Header("Evaluación")]
         [SerializeField] private TMP_Text overallScoreLabel;
         [SerializeField] private TMP_Text criteriaLabel;
+        [SerializeField] private Image scoreRing;
 
         [Header("Secciones (tarjeta + cuerpo)")]
         [SerializeField] private TMP_Text overviewBody;
@@ -301,7 +302,11 @@ namespace HearMe.Results
             int? overall = SpeechScoring.Overall(criteria);
             lastOverall = overall;
             ResetScriptCard();
-            overallScoreLabel.text = overall.HasValue ? $"{overall.Value}<size=40%><color={Muted}> /100</color></size>" : "—";
+            overallScoreLabel.text = overall.HasValue ? $"{overall.Value}<size=30%><color={Muted}>/100</color></size>" : "—";
+            if (scoreRing != null)
+            {
+                scoreRing.fillAmount = overall.HasValue ? overall.Value / 100f : 0f;
+            }
             criteriaLabel.text = DescribeCriteria(criteria);
 
             overviewBody.text = Overview(analysis, result, metrics);

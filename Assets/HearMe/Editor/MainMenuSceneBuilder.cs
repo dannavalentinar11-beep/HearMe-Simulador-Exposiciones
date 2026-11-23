@@ -41,6 +41,7 @@ namespace HearMe.EditorTools
         private static void Build()
         {
             Debug.Log("[HearMe] Generando escena MainMenu...");
+            HearMeMenuBackdrop.GetOrRender(); // Antes de crear la escena: puede abrir el auditorio para renderizarlo.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             HearMeUIFactory.CreateUICamera();
@@ -48,7 +49,7 @@ namespace HearMe.EditorTools
             Canvas canvas = HearMeUIFactory.CreateCanvas("MainMenuCanvas");
             Transform root = canvas.transform;
 
-            HearMeUIFactory.CreateBackdrop(root);
+            HearMeUIFactory.CreateHeroBackdrop(root);
             Button[] menuButtons = CreateMenuContent(root);
             NoticeToast toast = HearMeUIFactory.CreateToast(root);
             UIPanel howItWorks = CreateHowItWorksPanel(root, out Button howItWorksClose);
@@ -127,16 +128,16 @@ namespace HearMe.EditorTools
 
             var buttons = new[]
             {
-                HearMeUIFactory.CreateButton("StartPracticeButton", column, "Comenzar práctica", HearMeButtonStyle.Primary, 84f),
-                HearMeUIFactory.CreateButton("HowItWorksButton", column, "Cómo funciona", HearMeButtonStyle.Secondary),
-                HearMeUIFactory.CreateButton("SettingsButton", column, "Configuración", HearMeButtonStyle.Secondary),
-                HearMeUIFactory.CreateButton("ExitButton", column, "Salir", HearMeButtonStyle.Ghost, 64f),
-                HearMeUIFactory.CreateButton("HistoryButton", column, "Historial de prácticas", HearMeButtonStyle.Secondary),
+                HearMeUIFactory.CreateButton("StartPracticeButton", column, HearMeIcons.Label(HearMeIcons.Rocket, "Comenzar práctica"), HearMeButtonStyle.Primary, 84f),
+                HearMeUIFactory.CreateButton("HowItWorksButton", column, HearMeIcons.Label(HearMeIcons.Help, "Cómo funciona"), HearMeButtonStyle.Secondary),
+                HearMeUIFactory.CreateButton("SettingsButton", column, HearMeIcons.Label(HearMeIcons.Settings, "Configuración"), HearMeButtonStyle.Secondary),
+                HearMeUIFactory.CreateButton("ExitButton", column, HearMeIcons.Label(HearMeIcons.Logout, "Salir"), HearMeButtonStyle.Ghost, 64f),
+                HearMeUIFactory.CreateButton("HistoryButton", column, HearMeIcons.Label(HearMeIcons.History, "Historial de prácticas"), HearMeButtonStyle.Secondary),
             };
             buttons[4].transform.SetSiblingIndex(1); // Justo debajo de «Comenzar práctica».
 
             // Pie
-            TextMeshProUGUI footer = HearMeUIFactory.CreateText("Footer", content, "HearMe · MVP v0.1 · Ingeniería Multimedia", 20f, HearMePalette.TextMuted);
+            TextMeshProUGUI footer = HearMeUIFactory.CreateText("Footer", content, "HearMe 2.0 · Simulador de exposiciones · Ingeniería Multimedia", 20f, HearMePalette.TextMuted);
             footer.textWrappingMode = TextWrappingModes.NoWrap;
             HearMeUIFactory.Place(footer.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(170f, 48f), new Vector2(900f, 32f));
 

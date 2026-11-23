@@ -222,7 +222,7 @@ namespace HearMe.Results
         {
             transcribeButton.gameObject.SetActive(true);
             transcribeButton.interactable = interactable;
-            transcribeButtonLabel.text = label;
+            transcribeButtonLabel.text = HearMeIcons.Label(label.StartsWith("Volver") || label.StartsWith("Reintentar") ? HearMeIcons.Refresh : HearMeIcons.Waveform, label);
         }
 
         private bool HasReferences(bool logErrors = true)

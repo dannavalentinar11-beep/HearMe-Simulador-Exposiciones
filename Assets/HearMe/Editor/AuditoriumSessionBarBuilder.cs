@@ -59,11 +59,11 @@ namespace HearMe.EditorTools
             BuildMicStatus(bar.transform, recorder, bridge, session);
 
             // Botones.
-            Button start = HearMeUIFactory.CreateButton("StartButton", bar.transform, "Iniciar exposición", HearMeButtonStyle.Primary, 72f);
-            HearMeUIFactory.SetLayoutSize(start.gameObject, preferredWidth: 300f, preferredHeight: 72f, flexibleWidth: 0f);
-            Button pause = HearMeUIFactory.CreateButton("PauseButton", bar.transform, "Pausar", HearMeButtonStyle.Secondary, 72f);
+            Button start = HearMeUIFactory.CreateButton("StartButton", bar.transform, HearMeIcons.Label(HearMeIcons.Mic, "Iniciar exposición"), HearMeButtonStyle.Primary, 72f);
+            HearMeUIFactory.SetLayoutSize(start.gameObject, preferredWidth: 340f, preferredHeight: 72f, flexibleWidth: 0f);
+            Button pause = HearMeUIFactory.CreateButton("PauseButton", bar.transform, HearMeIcons.Label(HearMeIcons.Pause, "Pausar"), HearMeButtonStyle.Secondary, 72f);
             HearMeUIFactory.SetLayoutSize(pause.gameObject, preferredWidth: 220f, preferredHeight: 72f, flexibleWidth: 0f);
-            Button finish = HearMeUIFactory.CreateButton("FinishButton", bar.transform, "Finalizar", HearMeButtonStyle.Secondary, 72f);
+            Button finish = HearMeUIFactory.CreateButton("FinishButton", bar.transform, HearMeIcons.Label(HearMeIcons.Flag, "Finalizar"), HearMeButtonStyle.Secondary, 72f);
             HearMeUIFactory.SetLayoutSize(finish.gameObject, preferredWidth: 220f, preferredHeight: 72f, flexibleWidth: 0f);
 
             var view = bar.gameObject.AddComponent<SessionControlsView>();

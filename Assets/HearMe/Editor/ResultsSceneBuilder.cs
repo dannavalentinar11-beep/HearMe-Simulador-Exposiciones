@@ -85,13 +85,13 @@ namespace HearMe.EditorTools
             HearMeUIFactory.CreateText("Subtitle", header, "Analicemos cómo lo hiciste.", 24f, HearMePalette.TextMuted);
 
             RectTransform actions = HearMeUIFactory.CreateRect("Actions", content);
-            HearMeUIFactory.Place(actions, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -90f), new Vector2(600f, 76f));
+            HearMeUIFactory.Place(actions, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -90f), new Vector2(720f, 76f));
             HorizontalLayoutGroup layout = HearMeUIFactory.AddHorizontalLayout(actions.gameObject, 16f, TextAnchor.MiddleRight);
             layout.childForceExpandWidth = false;
-            Button again = HearMeUIFactory.CreateButton("AgainButton", actions, "Practicar de nuevo", HearMeButtonStyle.Secondary, 76f);
-            HearMeUIFactory.SetLayoutSize(again.gameObject, preferredWidth: 290f, preferredHeight: 76f, flexibleWidth: 0f);
-            Button menu = HearMeUIFactory.CreateButton("MenuButton", actions, "Volver al menú", HearMeButtonStyle.Primary, 76f);
-            HearMeUIFactory.SetLayoutSize(menu.gameObject, preferredWidth: 290f, preferredHeight: 76f, flexibleWidth: 0f);
+            Button again = HearMeUIFactory.CreateButton("AgainButton", actions, HearMeIcons.Label(HearMeIcons.Refresh, "Practicar de nuevo"), HearMeButtonStyle.Secondary, 76f);
+            HearMeUIFactory.SetLayoutSize(again.gameObject, preferredWidth: 340f, preferredHeight: 76f, flexibleWidth: 0f);
+            Button menu = HearMeUIFactory.CreateButton("MenuButton", actions, HearMeIcons.Label(HearMeIcons.Back, "Volver al menú"), HearMeButtonStyle.Primary, 76f);
+            HearMeUIFactory.SetLayoutSize(menu.gameObject, preferredWidth: 320f, preferredHeight: 76f, flexibleWidth: 0f);
 
             HearMeSceneUtility.Wire(controller, "againButton", again);
             HearMeSceneUtility.Wire(controller, "menuButton", menu);
@@ -157,13 +157,13 @@ namespace HearMe.EditorTools
             HorizontalLayoutGroup row = HearMeUIFactory.AddHorizontalLayout(buttons.gameObject, 14f);
             row.childForceExpandWidth = false;
             HearMeUIFactory.SetLayoutSize(buttons.gameObject, preferredHeight: 64f, flexibleWidth: 1f);
-            Button transcribe = HearMeUIFactory.CreateButton("TranscribeButton", buttons, "Transcribir y medir mi discurso", HearMeButtonStyle.Primary, 64f);
-            transcribe.GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
-            HearMeUIFactory.SetLayoutSize(transcribe.gameObject, preferredWidth: 420f, preferredHeight: 64f, flexibleWidth: 0f);
-            Button viewTranscript = HearMeUIFactory.CreateButton("TranscriptButton", buttons, "Ver transcripción", HearMeButtonStyle.Secondary, 64f);
+            Button transcribe = HearMeUIFactory.CreateButton("TranscribeButton", buttons, HearMeIcons.Label(HearMeIcons.Waveform, "Transcribir y medir mi discurso"), HearMeButtonStyle.Primary, 64f);
+            transcribe.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
+            HearMeUIFactory.SetLayoutSize(transcribe.gameObject, preferredWidth: 470f, preferredHeight: 64f, flexibleWidth: 0f);
+            Button viewTranscript = HearMeUIFactory.CreateButton("TranscriptButton", buttons, HearMeIcons.Label(HearMeIcons.Document, "Ver transcripción"), HearMeButtonStyle.Secondary, 64f);
             viewTranscript.GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
             HearMeUIFactory.SetLayoutSize(viewTranscript.gameObject, preferredWidth: 280f, preferredHeight: 64f, flexibleWidth: 0f);
-            Button analysis = HearMeUIFactory.CreateButton("AnalysisButton", buttons, "Ver análisis con IA", HearMeButtonStyle.Primary, 64f);
+            Button analysis = HearMeUIFactory.CreateButton("AnalysisButton", buttons, HearMeIcons.Label(HearMeIcons.Insights, "Ver análisis con IA"), HearMeButtonStyle.Primary, 64f);
             analysis.GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
             HearMeUIFactory.SetLayoutSize(analysis.gameObject, preferredWidth: 300f, preferredHeight: 64f, flexibleWidth: 0f);
             analysis.transform.SetSiblingIndex(1); // Después de «Transcribir», antes de «Ver transcripción».
@@ -180,7 +180,7 @@ namespace HearMe.EditorTools
             HearMeUIFactory.SetLayoutSize(consentButtons.gameObject, preferredHeight: 72f, flexibleWidth: 1f);
             Button cancel = HearMeUIFactory.CreateButton("ConsentCancelButton", consentButtons, "No enviar", HearMeButtonStyle.Ghost, 72f);
             HearMeUIFactory.SetLayoutSize(cancel.gameObject, preferredWidth: 220f, preferredHeight: 72f, flexibleWidth: 0f);
-            Button accept = HearMeUIFactory.CreateButton("ConsentAcceptButton", consentButtons, "Enviar y transcribir", HearMeButtonStyle.Primary, 72f);
+            Button accept = HearMeUIFactory.CreateButton("ConsentAcceptButton", consentButtons, HearMeIcons.Label(HearMeIcons.Check, "Enviar y transcribir"), HearMeButtonStyle.Primary, 72f);
             HearMeUIFactory.SetLayoutSize(accept.gameObject, preferredWidth: 320f, preferredHeight: 72f, flexibleWidth: 0f);
 
             // Transcripción completa con desplazamiento.
