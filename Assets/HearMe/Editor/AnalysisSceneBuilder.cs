@@ -103,6 +103,19 @@ namespace HearMe.EditorTools
             TextMeshProUGUI corrections = Section(content, "CorrectionsCard", "Correcciones personalizadas", out GameObject correctionsCard);
             TextMeshProUGUI next = Section(content, "NextPracticeCard", "Para tu próxima práctica", out GameObject nextCard);
 
+            // Guion mejorado opcional y descargable.
+            TextMeshProUGUI scriptBody = Section(content, "ScriptCard", "Guion mejorado (opcional)", out GameObject scriptCard);
+            RectTransform scriptButtons = HearMeUIFactory.CreateRect("ScriptButtons", scriptCard.transform);
+            HorizontalLayoutGroup scriptRow = HearMeUIFactory.AddHorizontalLayout(scriptButtons.gameObject, 16f);
+            scriptRow.childForceExpandWidth = false;
+            HearMeUIFactory.SetLayoutSize(scriptButtons.gameObject, preferredHeight: 68f, flexibleWidth: 1f);
+            Button generate = HearMeUIFactory.CreateButton("ScriptGenerateButton", scriptButtons, "Generar guion mejorado", HearMeButtonStyle.Primary, 68f);
+            HearMeUIFactory.SetLayoutSize(generate.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
+            Button download = HearMeUIFactory.CreateButton("ScriptDownloadButton", scriptButtons, "Descargar guion (.txt)", HearMeButtonStyle.Primary, 68f);
+            HearMeUIFactory.SetLayoutSize(download.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
+            Button folder = HearMeUIFactory.CreateButton("ScriptFolderButton", scriptButtons, "Abrir carpeta de guiones", HearMeButtonStyle.Secondary, 68f);
+            HearMeUIFactory.SetLayoutSize(folder.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
+
             TextMeshProUGUI footer = HearMeUIFactory.CreateText("Footer", content, "—", 19f, HearMePalette.TextMuted);
             footer.margin = new Vector4(8f, 0f, 8f, 24f);
 
@@ -124,6 +137,10 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "nextCard", nextCard);
             HearMeSceneUtility.Wire(controller, "nextBody", next);
             HearMeSceneUtility.Wire(controller, "footerLabel", footer);
+            HearMeSceneUtility.Wire(controller, "scriptBody", scriptBody);
+            HearMeSceneUtility.Wire(controller, "scriptGenerateButton", generate);
+            HearMeSceneUtility.Wire(controller, "scriptDownloadButton", download);
+            HearMeSceneUtility.Wire(controller, "scriptFolderButton", folder);
             HearMeUIFactory.SelectFirst(back.gameObject);
 
             HearMeSceneUtility.SaveScene(scene, HearMeEditorPaths.AnalysisScene);

@@ -101,9 +101,18 @@ namespace HearMe.EditorTools
             HearMeUIFactory.AddVerticalLayout(section.gameObject, 10f, new RectOffset(28, 28, 20, 20));
             HearMeUIFactory.SetLayoutSize(section.gameObject, flexibleWidth: 1f);
 
-            Toggle consent = HearMeUIFactory.CreateToggle("ConsentToggle", section.transform, "Grabar mi voz durante esta práctica");
+            RectTransform toggles = HearMeUIFactory.CreateRect("Toggles", section.transform);
+            HorizontalLayoutGroup togglesLayout = HearMeUIFactory.AddHorizontalLayout(toggles.gameObject, 40f);
+            togglesLayout.childForceExpandWidth = false;
+            HearMeUIFactory.SetLayoutSize(toggles.gameObject, preferredHeight: 52f, flexibleWidth: 1f);
+            Toggle consent = HearMeUIFactory.CreateToggle("ConsentToggle", toggles, "Grabar mi voz durante esta práctica");
             consent.isOn = false;
             consent.targetGraphic.color = HearMePalette.VioletMuted; // Contraste sobre el fondo de la sección.
+            HearMeUIFactory.SetLayoutSize(consent.gameObject, preferredWidth: 520f, preferredHeight: 52f, flexibleWidth: 0f);
+            Toggle saveAudio = HearMeUIFactory.CreateToggle("SaveAudioToggle", toggles, "Guardar el audio en mi historial (solo en este equipo)");
+            saveAudio.targetGraphic.color = HearMePalette.VioletMuted;
+            saveAudio.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
+            HearMeUIFactory.SetLayoutSize(saveAudio.gameObject, preferredWidth: 640f, preferredHeight: 52f, flexibleWidth: 0f);
             TextMeshProUGUI explanation = HearMeUIFactory.CreateText("Explanation", section.transform, "—", 19f, HearMePalette.TextMuted);
 
             RectTransform deviceRow = HearMeUIFactory.CreateRect("DeviceRow", section.transform);
@@ -138,6 +147,7 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(view, "deviceLabel", deviceLabel);
             HearMeSceneUtility.Wire(view, "levelFill", fill.rectTransform);
             HearMeSceneUtility.Wire(view, "statusLabel", status);
+            HearMeSceneUtility.Wire(view, "saveAudioToggle", saveAudio);
             return view;
         }
 

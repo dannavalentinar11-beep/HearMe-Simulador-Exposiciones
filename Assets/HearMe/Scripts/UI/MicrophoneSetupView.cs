@@ -19,6 +19,7 @@ namespace HearMe.UI
         [SerializeField] private TMP_Text deviceLabel;
         [SerializeField] private RectTransform levelFill;
         [SerializeField] private TMP_Text statusLabel;
+        [SerializeField] private Toggle saveAudioToggle;
 
         private bool active;
         private string lastMessage;
@@ -54,6 +55,11 @@ namespace HearMe.UI
         {
             explanationLabel.text = VoiceConsent.Explanation;
             active = true;
+            if (saveAudioToggle != null)
+            {
+                saveAudioToggle.SetIsOnWithoutNotify(VoiceConsent.SaveAudio);
+                saveAudioToggle.onValueChanged.AddListener(isOn => VoiceConsent.SaveAudio = isOn);
+            }
 
             if (!MicrophoneRecorder.IsSupported)
             {

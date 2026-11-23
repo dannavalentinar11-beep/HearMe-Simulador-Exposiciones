@@ -78,6 +78,36 @@ namespace HearMe.Results
             {
                 voiceLabel.text = PracticeFormat.VoiceSummary(result);
             }
+
+            SaveToHistory(result);
+        }
+
+        /// <summary>Guarda la práctica (y el audio, si el estudiante lo permitió) en el historial de este equipo.</summary>
+        private static void SaveToHistory(PracticeResult result)
+        {
+            if (!string.IsNullOrEmpty(PracticeSessionStore.CurrentRecordId))
+            {
+                return; // Ya se guardó (por ejemplo, al volver desde el análisis).
+            }
+
+            try
+            {
+                HearMe.History.PracticeRecord record = HearMe.History.PracticeHistory.CreateFor(result);
+                HearMe.Audio.VoiceRecording recording = PracticeSessionStore.LastRecording;
+                if (recording != null && HearMe.Audio.VoiceConsent.SaveAudio)
+                {
+                    HearMe.History.PracticeHistory.SaveAudio(record.id, recording);
+                    record.hasAudio = true;
+                }
+
+                HearMe.History.PracticeHistory.Save(record);
+                PracticeSessionStore.CurrentRecordId = record.id;
+                Debug.Log($"[HearMe] Práctica guardada en el historial ({record.id}{(record.hasAudio ? ", con audio" : string.Empty)}).");
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError($"[HearMe] No se pudo guardar la práctica en el historial: {exception.Message}");
+            }
         }
 
         private void ShowEmpty()

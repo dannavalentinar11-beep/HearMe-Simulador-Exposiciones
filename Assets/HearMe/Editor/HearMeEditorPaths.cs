@@ -12,6 +12,7 @@ namespace HearMe.EditorTools
         public const string AuditoriumScene = Scenes + "/Auditorium.unity";
         public const string ResultsScene = Scenes + "/Results.unity";
         public const string AnalysisScene = Scenes + "/Analysis.unity";
+        public const string HistoryScene = Scenes + "/History.unity";
 
         public const string Materials = Root + "/Art/Materials";
         public const string VolumeProfile = "Assets/Settings/SampleSceneProfile.asset";

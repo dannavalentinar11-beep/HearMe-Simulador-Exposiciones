@@ -11,5 +11,6 @@ namespace HearMe.Core
         public const string Auditorium = "Auditorium";
         public const string Results = "Results";
         public const string Analysis = "Analysis";
+        public const string History = "History";
     }
 }

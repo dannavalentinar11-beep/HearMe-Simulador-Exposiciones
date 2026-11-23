@@ -91,6 +91,20 @@ Código en `Scripts/Audio` (namespace `HearMe.Audio`):
 - Pruebas: 18 del servidor y 23 de Unity (incluye abrir la pantalla con un análisis de ejemplo y guardar un renderizado
   en `Evidencias/Pruebas/analisis_ejemplo.png`).
 
+## HearMe 2.0 — Módulo 11 (historial) y guion mejorado
+- **Historial** (`Scripts/History`): cada práctica se guarda al llegar a resultados en
+  `%USERPROFILE%\AppData\LocalLow\HearMe\HearMe\Historial\<id>\practica.json` (+ `audio.wav` si el estudiante
+  activó «Guardar el audio en mi historial» en la preparación). Se actualiza con la transcripción, el análisis, la
+  puntuación y el guion. Escritura atómica; registros dañados se omiten.
+- **Pantalla Historial** (menú principal → «Historial de prácticas»): lista (fecha, duración, puntuación), detalle con
+  criterios, resumen, estructura, fortalezas, mejoras, correcciones y transcripción; «Escuchar mi audio»,
+  «Abrir guion», «Borrar práctica» (con confirmación) y evolución de la puntuación cuando hay 2 o más análisis reales.
+- **Guion mejorado** (`POST /api/script`, pantalla de análisis): Gemini reescribe la exposición con las ideas del
+  estudiante y las correcciones, ajustada a la duración; no inventa datos (usa marcadores [entre corchetes]).
+  «Descargar guion (.txt)» lo guarda en `Documentos\HearMe\Guiones` y lo abre.
+- Pruebas: 22 del servidor, 28 de Unity (historial en carpeta temporal, audio guardado y reproducible, pantalla
+  de historial renderizada en `Evidencias/Pruebas/historial_ejemplo.png`).
+
 ## Controles en el auditorio
 - **Iniciar exposición** o **Espacio**: comienza el temporizador y pasa a la vista del orador.
 - **Pausar / Continuar** o **Espacio**; **Esc** pausa.

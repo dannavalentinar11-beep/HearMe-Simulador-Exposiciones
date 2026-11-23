@@ -4,6 +4,7 @@ import { HearMeError } from './errors.js';
 import { resolveModel } from './gemini/client.js';
 import { transcribe } from './services/transcription.js';
 import { analyze } from './services/analysis.js';
+import { generateScript } from './services/script.js';
 
 /** Crea la aplicación Express (separada del arranque para poder probarla). */
 export function createApp() {
@@ -38,6 +39,15 @@ export function createApp() {
   app.post('/api/analyze', express.json({ limit: '256kb' }), async (req, res, next) => {
     try {
       res.json(await analyze(req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Guion mejorado opcional, basado en las ideas del estudiante y las correcciones.
+  app.post('/api/script', express.json({ limit: '256kb' }), async (req, res, next) => {
+    try {
+      res.json(await generateScript(req.body));
     } catch (error) {
       next(error);
     }

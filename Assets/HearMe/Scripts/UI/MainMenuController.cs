@@ -19,6 +19,7 @@ namespace HearMe.UI
         [SerializeField] private Button howItWorksButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button exitButton;
+        [SerializeField] private Button historyButton;
 
         [Header("Paneles")]
         [SerializeField] private UIPanel howItWorksPanel;
@@ -51,6 +52,15 @@ namespace HearMe.UI
             settingsButton.onClick.AddListener(OnSettings);
             exitButton.onClick.AddListener(OnExit);
             howItWorksCloseButton.onClick.AddListener(CloseHowItWorks);
+            if (historyButton != null)
+            {
+                historyButton.onClick.AddListener(OnHistory);
+            }
+        }
+
+        private void OnHistory()
+        {
+            SceneLoader.Load(SceneNames.History);
         }
 
         private void OnDisable()
@@ -65,6 +75,10 @@ namespace HearMe.UI
             settingsButton.onClick.RemoveListener(OnSettings);
             exitButton.onClick.RemoveListener(OnExit);
             howItWorksCloseButton.onClick.RemoveListener(CloseHowItWorks);
+            if (historyButton != null)
+            {
+                historyButton.onClick.RemoveListener(OnHistory);
+            }
         }
 
         private void Update()

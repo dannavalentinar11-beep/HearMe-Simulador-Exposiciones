@@ -45,7 +45,15 @@ namespace HearMe.Results
         [SerializeField] private TMP_Text nextBody;
         [SerializeField] private TMP_Text footerLabel;
 
+        [Header("Guion mejorado (opcional)")]
+        [SerializeField] private TMP_Text scriptBody;
+        [SerializeField] private Button scriptGenerateButton;
+        [SerializeField] private Button scriptDownloadButton;
+        [SerializeField] private Button scriptFolderButton;
+
         private bool busy;
+        private ScriptResponse script;
+        private string savedScriptPath;
 
         private void OnEnable()
         {
@@ -57,6 +65,12 @@ namespace HearMe.Results
 
             retryButton.onClick.AddListener(OnRetry);
             backButton.onClick.AddListener(OnBack);
+            if (scriptGenerateButton != null)
+            {
+                scriptGenerateButton.onClick.AddListener(OnGenerateScript);
+                scriptDownloadButton.onClick.AddListener(OnDownloadScript);
+                scriptFolderButton.onClick.AddListener(HearMe.History.ScriptExporter.OpenFolder);
+            }
         }
 
         private void OnDisable()
@@ -68,6 +82,12 @@ namespace HearMe.Results
 
             retryButton.onClick.RemoveListener(OnRetry);
             backButton.onClick.RemoveListener(OnBack);
+            if (scriptGenerateButton != null)
+            {
+                scriptGenerateButton.onClick.RemoveListener(OnGenerateScript);
+                scriptDownloadButton.onClick.RemoveListener(OnDownloadScript);
+                scriptFolderButton.onClick.RemoveListener(HearMe.History.ScriptExporter.OpenFolder);
+            }
         }
 
         private async void Start()
@@ -132,6 +152,130 @@ namespace HearMe.Results
 
             PracticeSessionStore.SetAnalysis(response.Data);
             Render(response.Data, result);
+            int? overall = lastOverall;
+            HearMe.History.PracticeHistory.Update(PracticeSessionStore.CurrentRecordId, r =>
+            {
+                r.hasAnalysis = true;
+                r.analysis = response.Data;
+                r.overallScore = overall ?? -1;
+            });
+        }
+
+        private int? lastOverall;
+
+        // ---------- Guion mejorado ----------
+
+        private void ResetScriptCard()
+        {
+            if (scriptBody == null)
+            {
+                return;
+            }
+
+            script = null;
+            savedScriptPath = null;
+            HearMe.History.PracticeRecord record = HearMe.History.PracticeHistory.Load(PracticeSessionStore.CurrentRecordId ?? string.Empty);
+            if (record != null && record.hasScript && record.script != null)
+            {
+                script = record.script;
+                savedScriptPath = record.scriptFile;
+                ShowScript();
+                return;
+            }
+
+            scriptBody.text = "Opcional: Gemini puede preparar un guion basado en tus propias ideas y en estas correcciones, " +
+                              "ajustado a tu duración objetivo. No inventa datos: donde falte uno verás un marcador [entre corchetes].";
+            scriptGenerateButton.gameObject.SetActive(true);
+            scriptGenerateButton.interactable = true;
+            scriptDownloadButton.gameObject.SetActive(false);
+            scriptFolderButton.gameObject.SetActive(false);
+        }
+
+        private async void OnGenerateScript()
+        {
+            PracticeResult result = PracticeSessionStore.LastResult;
+            TranscriptionResponse transcription = PracticeSessionStore.LastTranscription;
+            AnalysisResponse analysis = PracticeSessionStore.LastAnalysis;
+            if (busy || result == null || transcription == null)
+            {
+                return;
+            }
+
+            busy = true;
+            scriptGenerateButton.interactable = false;
+            scriptBody.text = "Preparando tu guion con Gemini… Puede tardar hasta un minuto.";
+            var corrections = new List<string>();
+            if (analysis?.corrections != null)
+            {
+                foreach (Correction c in analysis.corrections)
+                {
+                    corrections.Add($"{c.issue}: {c.how}" + (string.IsNullOrWhiteSpace(c.improvedVersion) ? string.Empty : $" (por ejemplo: «{c.improvedVersion}»)"));
+                }
+            }
+
+            ApiResult<ScriptResponse> response = await HearMeApiClient.ScriptAsync(new ScriptRequest
+            {
+                topic = result.topic,
+                modality = PracticeOptions.GetLabel(result.modality),
+                targetMinutes = result.targetMinutes,
+                transcript = transcription.transcript,
+                corrections = corrections.ToArray(),
+                improvements = analysis?.improvements ?? new string[0],
+            });
+            busy = false;
+            if (this == null)
+            {
+                return;
+            }
+
+            if (!response.Success)
+            {
+                scriptBody.text = $"<color={Warning}>No se pudo preparar el guion: {Escape(response.ErrorMessage)}</color>";
+                scriptGenerateButton.interactable = true;
+                return;
+            }
+
+            script = response.Data;
+            savedScriptPath = null;
+            HearMe.History.PracticeHistory.Update(PracticeSessionStore.CurrentRecordId, r =>
+            {
+                r.hasScript = true;
+                r.script = script;
+            });
+            ShowScript();
+        }
+
+        private void ShowScript()
+        {
+            PracticeResult result = PracticeSessionStore.LastResult;
+            scriptBody.text = Escape(script.ToPlainText(result?.topic, result != null ? PracticeFormat.Date(result.StartedAt) : string.Empty));
+            scriptGenerateButton.gameObject.SetActive(false);
+            scriptDownloadButton.gameObject.SetActive(true);
+            scriptFolderButton.gameObject.SetActive(!string.IsNullOrEmpty(savedScriptPath));
+        }
+
+        private void OnDownloadScript()
+        {
+            PracticeResult result = PracticeSessionStore.LastResult;
+            if (script == null || result == null)
+            {
+                return;
+            }
+
+            try
+            {
+                savedScriptPath = HearMe.History.ScriptExporter.Save(result.topic, result.StartedAt,
+                    script.ToPlainText(result.topic, PracticeFormat.Date(result.StartedAt)));
+                string path = savedScriptPath;
+                HearMe.History.PracticeHistory.Update(PracticeSessionStore.CurrentRecordId, r => r.scriptFile = path);
+                scriptFolderButton.gameObject.SetActive(true);
+                HearMe.History.ScriptExporter.Open(savedScriptPath);
+                Debug.Log($"[HearMe] Guion guardado en {savedScriptPath}");
+            }
+            catch (System.Exception exception)
+            {
+                scriptBody.text += $"\n\n<color={Warning}>No se pudo guardar el archivo: {Escape(exception.Message)}</color>";
+            }
         }
 
         private void ShowStatus(string message, Color color)
@@ -155,6 +299,8 @@ namespace HearMe.Results
 
             List<CriterionScore> criteria = SpeechScoring.Criteria(analysis, metrics, result);
             int? overall = SpeechScoring.Overall(criteria);
+            lastOverall = overall;
+            ResetScriptCard();
             overallScoreLabel.text = overall.HasValue ? $"{overall.Value}<size=40%><color={Muted}> /100</color></size>" : "—";
             criteriaLabel.text = DescribeCriteria(criteria);
 
@@ -171,7 +317,7 @@ namespace HearMe.Results
                                "oficial ni una medición científica de tu capacidad para hablar en público.";
         }
 
-        private static string DescribeCriteria(IEnumerable<CriterionScore> criteria)
+        internal static string DescribeCriteria(IEnumerable<CriterionScore> criteria)
         {
             var builder = new StringBuilder();
             foreach (CriterionScore c in criteria)
@@ -205,7 +351,7 @@ namespace HearMe.Results
             return builder.ToString();
         }
 
-        private static string Structure(StructureAnalysis structure)
+        internal static string Structure(StructureAnalysis structure)
         {
             if (structure == null)
             {
@@ -246,7 +392,7 @@ namespace HearMe.Results
             builder.Append('\n');
         }
 
-        private static string Strengths(Strength[] strengths)
+        internal static string Strengths(Strength[] strengths)
         {
             if (strengths == null || strengths.Length == 0)
             {
@@ -271,7 +417,7 @@ namespace HearMe.Results
             return builder.Length == 0 ? null : builder.ToString().TrimEnd();
         }
 
-        private static string Corrections(Correction[] corrections)
+        internal static string Corrections(Correction[] corrections)
         {
             if (corrections == null || corrections.Length == 0)
             {
@@ -315,7 +461,7 @@ namespace HearMe.Results
             return builder.Length == 0 ? null : builder.ToString().TrimEnd();
         }
 
-        private static string Bullets(string[] items)
+        internal static string Bullets(string[] items)
         {
             if (items == null)
             {
@@ -341,7 +487,7 @@ namespace HearMe.Results
         }
 
         /// <summary>Evita que el texto del modelo se interprete como etiquetas de formato.</summary>
-        private static string Escape(string text) => string.IsNullOrEmpty(text) ? string.Empty : text.Replace("<", "‹").Replace(">", "›");
+        internal static string Escape(string text) => string.IsNullOrEmpty(text) ? string.Empty : text.Replace("<", "‹").Replace(">", "›");
 
         private void OnBack()
         {

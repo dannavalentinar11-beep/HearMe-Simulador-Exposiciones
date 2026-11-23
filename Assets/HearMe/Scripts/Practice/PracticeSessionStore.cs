@@ -24,6 +24,7 @@ namespace HearMe.Practice
             LastRecording = null; // Se asigna después si hubo grabación de voz.
             LastTranscription = null;
             LastAnalysis = null;
+            CurrentRecordId = null;
         }
 
         /// <summary>Audio de la última sesión (solo en memoria; se descarta al cerrar HearMe o al practicar de nuevo).</summary>
@@ -42,6 +43,9 @@ namespace HearMe.Practice
             LastTranscription = transcription;
             LastAnalysis = null;
         }
+
+        /// <summary>Identificador de la práctica actual en el historial (null hasta que se guarda).</summary>
+        public static string CurrentRecordId { get; set; }
 
         /// <summary>Análisis con IA de la última sesión; null si no se pidió o falló.</summary>
         public static HearMe.AI.AnalysisResponse LastAnalysis { get; private set; }

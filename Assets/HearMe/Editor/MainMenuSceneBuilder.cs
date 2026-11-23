@@ -59,6 +59,7 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "howItWorksButton", menuButtons[1]);
             HearMeSceneUtility.Wire(controller, "settingsButton", menuButtons[2]);
             HearMeSceneUtility.Wire(controller, "exitButton", menuButtons[3]);
+            HearMeSceneUtility.Wire(controller, "historyButton", menuButtons[4]);
             HearMeSceneUtility.Wire(controller, "howItWorksPanel", howItWorks);
             HearMeSceneUtility.Wire(controller, "howItWorksCloseButton", howItWorksClose);
             HearMeSceneUtility.Wire(controller, "settingsPanel", settings);
@@ -130,7 +131,9 @@ namespace HearMe.EditorTools
                 HearMeUIFactory.CreateButton("HowItWorksButton", column, "Cómo funciona", HearMeButtonStyle.Secondary),
                 HearMeUIFactory.CreateButton("SettingsButton", column, "Configuración", HearMeButtonStyle.Secondary),
                 HearMeUIFactory.CreateButton("ExitButton", column, "Salir", HearMeButtonStyle.Ghost, 64f),
+                HearMeUIFactory.CreateButton("HistoryButton", column, "Historial de prácticas", HearMeButtonStyle.Secondary),
             };
+            buttons[4].transform.SetSiblingIndex(1); // Justo debajo de «Comenzar práctica».
 
             // Pie
             TextMeshProUGUI footer = HearMeUIFactory.CreateText("Footer", content, "HearMe · MVP v0.1 · Ingeniería Multimedia", 20f, HearMePalette.TextMuted);

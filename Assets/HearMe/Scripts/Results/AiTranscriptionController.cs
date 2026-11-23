@@ -171,9 +171,14 @@ namespace HearMe.Results
                 return;
             }
 
-            // El audio ya no hace falta: se borra de la memoria.
+            // El audio ya no hace falta en memoria (si se eligió guardarlo, la copia está en el historial).
             PracticeSessionStore.SetRecording(null);
             PracticeSessionStore.SetTranscription(response.Data);
+            HearMe.History.PracticeHistory.Update(PracticeSessionStore.CurrentRecordId, r =>
+            {
+                r.hasTranscription = true;
+                r.transcription = response.Data;
+            });
             ShowTranscription(response.Data, result);
             Debug.Log($"[HearMe] Transcripción recibida ({response.Data.model}): {(response.Data.speechDetected ? "con voz" : "sin voz")}.");
         }
@@ -184,7 +189,7 @@ namespace HearMe.Results
             string model = string.IsNullOrEmpty(transcription.model) ? "Gemini" : transcription.model.Replace("models/", "");
             if (!transcription.speechDetected || string.IsNullOrWhiteSpace(transcription.transcript))
             {
-                SetStatus($"Gemini ({model}) no detectó voz inteligible en la grabación. El audio se borró de HearMe.", HearMePalette.Warning);
+                SetStatus($"Gemini ({model}) no detectó voz inteligible en la grabación.", HearMePalette.Warning);
                 metricsLabel.text = "Ritmo y muletillas: no disponibles (no hay texto para medir).";
                 return;
             }
@@ -195,7 +200,7 @@ namespace HearMe.Results
                 : "Silencios: no disponibles.";
             metricsLabel.text = $"Palabras: {metrics.Words}.\n{SpeechMetrics.DescribePace(metrics.WordsPerMinute)}\n" +
                                 $"{SpeechMetrics.DescribeFillers(metrics)}\n{silences}";
-            SetStatus($"Transcripción lista con Gemini ({model}). El audio se borró de HearMe. " +
+            SetStatus($"Transcripción lista con Gemini ({model}). Guardada en tu historial. " +
                       "Ritmo y muletillas se calculan en tu equipo con reglas sobre el texto (aproximado).", HearMePalette.TextMuted);
             transcriptText.text = transcription.transcript;
             transcriptButton.gameObject.SetActive(true);
