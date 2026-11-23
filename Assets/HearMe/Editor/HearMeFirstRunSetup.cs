@@ -41,8 +41,8 @@ namespace HearMe.EditorTools
         {
             new SceneBuilder(HearMeEditorPaths.MainMenuScene, 3, "Paleta HearMe 2.0; la sesión sigue en segundo plano.", MainMenuSceneBuilder.BuildWithoutPrompt),
             new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 3, "Paleta 2.0, duración de 1 min y «Presentación libre».", PracticeSetupSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 9, "Preparación antes de comenzar, tiempo restante, aviso de 30 s y de objetivo alcanzado.", AuditoriumSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.ResultsScene, 2, "Paleta 2.0 y nuevo encabezado.", ResultsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 11, "Micrófono: consentimiento, prueba de nivel, indicador de grabación.", AuditoriumSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.ResultsScene, 3, "Resumen de voz medido con el micrófono.", ResultsSceneBuilder.BuildWithoutPrompt),
         };
 
         /// <summary>

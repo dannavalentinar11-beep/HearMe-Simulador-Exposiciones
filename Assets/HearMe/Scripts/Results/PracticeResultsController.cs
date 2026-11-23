@@ -19,6 +19,7 @@ namespace HearMe.Results
         [SerializeField] private TMP_Text difficultyLabel;
         [SerializeField] private TMP_Text dateLabel;
         [SerializeField] private TMP_Text statusLabel;
+        [SerializeField] private TMP_Text voiceLabel;
 
         [Header("Duración")]
         [SerializeField] private TMP_Text durationLabel;
@@ -73,6 +74,10 @@ namespace HearMe.Results
             pausesLabel.text = result.pauseCount == 0
                 ? "Sin pausas"
                 : $"{result.pauseCount} pausa(s) · {PracticeFormat.Duration(result.pausedSeconds)} en pausa";
+            if (voiceLabel != null)
+            {
+                voiceLabel.text = PracticeFormat.VoiceSummary(result);
+            }
         }
 
         private void ShowEmpty()
@@ -86,6 +91,10 @@ namespace HearMe.Results
             targetLabel.text = string.Empty;
             comparisonLabel.text = string.Empty;
             pausesLabel.text = string.Empty;
+            if (voiceLabel != null)
+            {
+                voiceLabel.text = "—";
+            }
         }
 
         private void OnMenu()

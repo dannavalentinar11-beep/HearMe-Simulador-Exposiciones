@@ -3,8 +3,8 @@ using System;
 namespace HearMe.Practice
 {
     /// <summary>
-    /// Datos reales registrados al terminar una sesión. Solo contiene medidas del cronómetro:
-    /// no incluye análisis de voz ni de IA (fases posteriores del proyecto).
+    /// Datos reales registrados al terminar una sesión: cronómetro y, si el estudiante aceptó grabar,
+    /// la actividad de voz medida localmente con el micrófono. No incluye análisis de IA.
     /// </summary>
     [Serializable]
     public class PracticeResult
@@ -18,6 +18,14 @@ namespace HearMe.Practice
         public int pauseCount;
         public long startedAtTicks;
         public long finishedAtTicks;
+
+        // Voz (micrófono): medidas locales y aproximadas a partir del nivel de la señal.
+        public VoiceCaptureStatus voiceStatus = VoiceCaptureStatus.NotRequested;
+        public double recordedSeconds;
+        public double speakingSeconds;
+        public int longSilenceCount;
+        public double longestSilenceSeconds;
+        public bool voiceSignalDetected;
 
         public DateTime StartedAt => new DateTime(startedAtTicks, DateTimeKind.Local);
         public DateTime FinishedAt => new DateTime(finishedAtTicks, DateTimeKind.Local);

@@ -31,6 +31,9 @@ namespace HearMe.UI
         [SerializeField] private Button readyButton;
         [SerializeField] private Button changeButton;
 
+        [Header("Micrófono (opcional)")]
+        [SerializeField] private MicrophoneSetupView microphoneSetup;
+
         public bool IsOpen => panel != null && panel.IsVisible;
 
         private void OnEnable()
@@ -72,6 +75,11 @@ namespace HearMe.UI
 
         private void OnReady()
         {
+            if (microphoneSetup != null)
+            {
+                microphoneSetup.Close();
+            }
+
             panel.Hide();
             hud.ShowReadyNotice();
         }

@@ -21,6 +21,15 @@ namespace HearMe.Practice
         public static void SetResult(PracticeResult result)
         {
             LastResult = result;
+            LastRecording = null; // Se asigna después si hubo grabación de voz.
+        }
+
+        /// <summary>Audio de la última sesión (solo en memoria; se descarta al cerrar HearMe o al practicar de nuevo).</summary>
+        public static HearMe.Audio.VoiceRecording LastRecording { get; private set; }
+
+        public static void SetRecording(HearMe.Audio.VoiceRecording recording)
+        {
+            LastRecording = recording;
         }
 
         private static PracticeConfig fallbackConfig;
@@ -48,6 +57,7 @@ namespace HearMe.Practice
             CurrentConfig = null;
             fallbackConfig = null;
             LastResult = null;
+            LastRecording = null;
         }
 
         public static void SetConfig(PracticeConfig config)

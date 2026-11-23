@@ -41,6 +41,25 @@ Ensamblados: `HearMe.Runtime` (UI, TextMeshPro, Input System) y `HearMe.Editor` 
 - Resultados: «Tu exposición ha terminado / Analicemos cómo lo hiciste.»
 - Plan completo y auditoría: `Plan_HearMe_2.0.md`. Clave de IA: `Guia_Clave_Gemini.md`.
 
+## HearMe 2.0 — Módulo 5 (micrófono)
+Código en `Scripts/Audio` (namespace `HearMe.Audio`):
+- `MicrophoneRecorder`: prueba de nivel (no guarda audio), grabación, pausa (apaga el micrófono), reanudación,
+  fin. Convierte a 16 kHz (`LinearResampler`) y guarda PCM 16 bits **solo en memoria** (`PcmBuffer`).
+  Errores para el estudiante: sin micrófono, no se pudo abrir, desconexión durante la exposición (se conserva lo
+  grabado), sin sonido 3 s (privacidad de Windows o silenciado), versión web sin micrófono. Android pide permiso.
+- `VoiceActivityAnalyzer`: tiempo hablando y silencios ≥ 3 s entre frases, según el nivel de la señal frente al
+  ruido de fondo (aproximado; no reconoce palabras ni emociones).
+- `SessionRecordingBridge`: graba al iniciar si hubo consentimiento, pausa/continúa con la sesión y al finalizar
+  guarda el audio en `PracticeSessionStore.LastRecording` y las medidas en `PracticeResult`.
+- `VoiceConsent`: interruptor «Grabar mi voz durante esta práctica» en la preparación, con la explicación del uso
+  del audio (no sale del equipo en esta versión). Se recuerda la última elección como valor inicial.
+- Interfaz: `MicrophoneSetupView` (preparación: consentimiento, micrófono, nivel en vivo, estado) y
+  `MicrophoneStatusView` (barra de sesión: «● Grabando» con nivel, «Micrófono en pausa», «Sin grabación de voz»).
+- Resultados: fila «Voz (medida con el micrófono)». Si no se grabó o no hubo voz lo dice; nunca inventa datos.
+- Pruebas EditMode (`Tests/Editor`, 9 pruebas): voz y silencios con señales sintéticas, ruido, silencio absoluto,
+  conversión 48→16 kHz y textos de resultados. Ejecutar: Window > General > Test Runner, o
+  `Unity -batchmode -runTests -testPlatform EditMode`.
+
 ## Controles en el auditorio
 - **Iniciar exposición** o **Espacio**: comienza el temporizador y pasa a la vista del orador.
 - **Pausar / Continuar** o **Espacio**; **Esc** pausa.

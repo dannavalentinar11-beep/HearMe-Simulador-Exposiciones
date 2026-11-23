@@ -19,10 +19,10 @@ namespace HearMe.EditorTools
 
         private static readonly string[] FutureIndicators =
         {
+            "Transcripción del discurso",
             "Ritmo de habla (palabras por minuto)",
-            "Pausas de voz",
-            "Palabras de relleno",
-            "Preguntas sobre el tema generadas con IA",
+            "Palabras de relleno (muletillas)",
+            "Análisis, correcciones y preguntas con IA",
         };
 
         [MenuItem("HearMe/Construir escena/4. Resultados", priority = 4)]
@@ -120,6 +120,10 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "difficultyLabel", Row(card.transform, "DIFICULTAD DEL PÚBLICO", 1));
             HearMeSceneUtility.Wire(controller, "dateLabel", Row(card.transform, "FECHA DE PRÁCTICA", 1));
             HearMeSceneUtility.Wire(controller, "statusLabel", Row(card.transform, "ESTADO DE LA SESIÓN", 1));
+            TextMeshProUGUI voice = Row(card.transform, "VOZ (MEDIDA CON EL MICRÓFONO)", 3);
+            voice.fontSize = 24f;
+            voice.overflowMode = TextOverflowModes.Overflow;
+            HearMeSceneUtility.Wire(controller, "voiceLabel", voice);
         }
 
         private static void CreateDurationCard(Transform parent, PracticeResultsController controller)

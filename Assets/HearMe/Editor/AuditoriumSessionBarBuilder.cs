@@ -1,3 +1,4 @@
+using HearMe.Audio;
 using HearMe.Practice;
 using HearMe.UI;
 using TMPro;
@@ -16,9 +17,17 @@ namespace HearMe.EditorTools
         {
             var session = new GameObject("PracticeSession").AddComponent<PracticeSessionController>();
 
+            // Micrófono: captura y puente con la sesión.
+            var voice = new GameObject("VoiceRecording");
+            var recorder = voice.AddComponent<MicrophoneRecorder>();
+            var bridge = voice.AddComponent<SessionRecordingBridge>();
+            HearMeSceneUtility.Wire(bridge, "session", session);
+            HearMeSceneUtility.Wire(bridge, "recorder", recorder);
+            HearMeSceneUtility.Wire(bridge, "hud", hud);
+
             Image bar = HearMeUIFactory.CreateCard("SessionBar", canvasRoot, new RectOffset(36, 28, 22, 22), 0f);
             Object.DestroyImmediate(bar.GetComponent<VerticalLayoutGroup>());
-            HearMeUIFactory.Place(bar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(1180f, 150f));
+            HearMeUIFactory.Place(bar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(1380f, 150f));
             HorizontalLayoutGroup row = HearMeUIFactory.AddHorizontalLayout(bar.gameObject, 28f);
             row.padding = new RectOffset(36, 28, 22, 22);
             row.childAlignment = TextAnchor.MiddleLeft;
@@ -47,6 +56,8 @@ namespace HearMe.EditorTools
             HearMeUIFactory.Stretch(fill.rectTransform);
             fill.rectTransform.anchorMax = new Vector2(0f, 1f);
 
+            BuildMicStatus(bar.transform, recorder, bridge, session);
+
             // Botones.
             Button start = HearMeUIFactory.CreateButton("StartButton", bar.transform, "Iniciar exposición", HearMeButtonStyle.Primary, 72f);
             HearMeUIFactory.SetLayoutSize(start.gameObject, preferredWidth: 300f, preferredHeight: 72f, flexibleWidth: 0f);
@@ -68,6 +79,39 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(view, "pauseButtonLabel", pause.GetComponentInChildren<TextMeshProUGUI>());
             HearMeSceneUtility.Wire(view, "finishButton", finish);
             return view;
+        }
+
+        /// <summary>Indicador del micrófono: punto de estado, texto y nivel de audio en vivo.</summary>
+        private static void BuildMicStatus(Transform bar, MicrophoneRecorder recorder, SessionRecordingBridge bridge, PracticeSessionController session)
+        {
+            RectTransform mic = HearMeUIFactory.CreateRect("MicStatus", bar);
+            HearMeUIFactory.AddVerticalLayout(mic.gameObject, 10f, alignment: TextAnchor.MiddleLeft);
+            HearMeUIFactory.SetLayoutSize(mic.gameObject, preferredWidth: 250f, flexibleWidth: 0f).minWidth = 250f;
+
+            RectTransform row = HearMeUIFactory.CreateRect("Row", mic);
+            HearMeUIFactory.AddHorizontalLayout(row.gameObject, 10f);
+            Image dot = HearMeUIFactory.CreateImage("Dot", row, HearMeSpriteGenerator.Rounded, HearMePalette.TextMuted, sliced: true);
+            dot.pixelsPerUnitMultiplier = 5f;
+            HearMeUIFactory.SetLayoutSize(dot.gameObject, preferredWidth: 14f, preferredHeight: 14f, flexibleWidth: 0f).minWidth = 14f;
+            TextMeshProUGUI label = HearMeUIFactory.CreateText("Label", row, "Sin grabación de voz", 20f, HearMePalette.TextSoft);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            HearMeUIFactory.SetLayoutSize(label.gameObject, flexibleWidth: 1f);
+
+            Image track = HearMeUIFactory.CreateImage("LevelTrack", mic, HearMeSpriteGenerator.Rounded, HearMePalette.NightDeep, sliced: true);
+            track.pixelsPerUnitMultiplier = 4f;
+            HearMeUIFactory.SetLayoutSize(track.gameObject, preferredHeight: 8f, flexibleWidth: 1f);
+            Image fill = HearMeUIFactory.CreateImage("Fill", track.transform, HearMeSpriteGenerator.Rounded, HearMePalette.Turquoise, sliced: true);
+            fill.pixelsPerUnitMultiplier = 4f;
+            HearMeUIFactory.Stretch(fill.rectTransform);
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+
+            var view = mic.gameObject.AddComponent<MicrophoneStatusView>();
+            HearMeSceneUtility.Wire(view, "recorder", recorder);
+            HearMeSceneUtility.Wire(view, "bridge", bridge);
+            HearMeSceneUtility.Wire(view, "session", session);
+            HearMeSceneUtility.Wire(view, "dot", dot);
+            HearMeSceneUtility.Wire(view, "label", label);
+            HearMeSceneUtility.Wire(view, "levelFill", fill.rectTransform);
         }
     }
 }

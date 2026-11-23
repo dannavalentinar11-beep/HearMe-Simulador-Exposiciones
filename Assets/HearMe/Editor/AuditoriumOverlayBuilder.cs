@@ -1,3 +1,4 @@
+using HearMe.Audio;
 using HearMe.Practice;
 using HearMe.UI;
 using TMPro;
@@ -29,7 +30,7 @@ namespace HearMe.EditorTools
 
         private static PreparationPanel BuildPreparation(Transform canvasRoot, AuditoriumHUDController hud)
         {
-            UIPanel panel = HearMeUIFactory.CreateModal("PreparationPanel", canvasRoot, "Antes de comenzar", new Vector2(1280f, 700f), out RectTransform body);
+            UIPanel panel = HearMeUIFactory.CreateModal("PreparationPanel", canvasRoot, "Antes de comenzar", new Vector2(1400f, 960f), out RectTransform body);
             // Velo más ligero que un modal normal: el auditorio y el público se ven detrás.
             panel.GetComponent<Image>().color = HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.55f);
             HearMeSceneUtility.Wire(panel, "startVisible", true);
@@ -63,6 +64,8 @@ namespace HearMe.EditorTools
             TextMeshProUGUI durationTip = TipRow(tips, "DurationTip", "Tiempo");
             TextMeshProUGUI audienceTip = TipRow(tips, "AudienceTip", "Público");
 
+            MicrophoneSetupView microphone = BuildMicrophoneSection(body);
+
             // Pie: cambiar configuración / estoy listo.
             RectTransform footer = HearMeUIFactory.CreateRect("Footer", body);
             HorizontalLayoutGroup footerLayout = HearMeUIFactory.AddHorizontalLayout(footer.gameObject, 16f, TextAnchor.MiddleRight);
@@ -85,7 +88,57 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "audienceTip", audienceTip);
             HearMeSceneUtility.Wire(controller, "readyButton", ready);
             HearMeSceneUtility.Wire(controller, "changeButton", change);
+            HearMeSceneUtility.Wire(controller, "microphoneSetup", microphone);
             return controller;
+        }
+
+        /// <summary>Consentimiento, explicación del uso del audio, elección de micrófono y prueba de nivel.</summary>
+        private static MicrophoneSetupView BuildMicrophoneSection(Transform body)
+        {
+            Image section = HearMeUIFactory.CreateImage("MicrophoneSection", body, HearMeSpriteGenerator.Rounded,
+                HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.7f), sliced: true);
+            section.pixelsPerUnitMultiplier = 0.8f;
+            HearMeUIFactory.AddVerticalLayout(section.gameObject, 10f, new RectOffset(28, 28, 20, 20));
+            HearMeUIFactory.SetLayoutSize(section.gameObject, flexibleWidth: 1f);
+
+            Toggle consent = HearMeUIFactory.CreateToggle("ConsentToggle", section.transform, "Grabar mi voz durante esta práctica");
+            consent.isOn = false;
+            consent.targetGraphic.color = HearMePalette.VioletMuted; // Contraste sobre el fondo de la sección.
+            TextMeshProUGUI explanation = HearMeUIFactory.CreateText("Explanation", section.transform, "—", 19f, HearMePalette.TextMuted);
+
+            RectTransform deviceRow = HearMeUIFactory.CreateRect("DeviceRow", section.transform);
+            HorizontalLayoutGroup deviceLayout = HearMeUIFactory.AddHorizontalLayout(deviceRow.gameObject, 18f);
+            deviceLayout.childForceExpandWidth = false;
+            HearMeUIFactory.SetLayoutSize(deviceRow.gameObject, preferredHeight: 52f, flexibleWidth: 1f);
+            TextMeshProUGUI caption = HearMeUIFactory.CreateText("Caption", deviceRow, "Micrófono", 20f, HearMePalette.TextPrimary, FontStyles.Bold,
+                TextAlignmentOptions.MidlineLeft);
+            HearMeUIFactory.SetLayoutSize(caption.gameObject, preferredWidth: 130f, flexibleWidth: 0f);
+            Button device = HearMeUIFactory.CreateButton("DeviceButton", deviceRow, "—", HearMeButtonStyle.Secondary, 52f);
+            HearMeUIFactory.SetLayoutSize(device.gameObject, preferredWidth: 560f, preferredHeight: 52f, flexibleWidth: 0f).minWidth = 560f;
+            TextMeshProUGUI deviceLabel = device.GetComponentInChildren<TextMeshProUGUI>();
+            deviceLabel.fontSize = 20f;
+            deviceLabel.overflowMode = TextOverflowModes.Ellipsis;
+
+            Image track = HearMeUIFactory.CreateImage("LevelTrack", deviceRow, HearMeSpriteGenerator.Rounded, HearMePalette.NightSurface, sliced: true);
+            track.pixelsPerUnitMultiplier = 3f;
+            HearMeUIFactory.SetLayoutSize(track.gameObject, preferredHeight: 12f, flexibleWidth: 1f);
+            Image fill = HearMeUIFactory.CreateImage("Fill", track.transform, HearMeSpriteGenerator.Rounded, HearMePalette.Turquoise, sliced: true);
+            fill.pixelsPerUnitMultiplier = 3f;
+            HearMeUIFactory.Stretch(fill.rectTransform);
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+
+            TextMeshProUGUI status = HearMeUIFactory.CreateText("Status", section.transform, "—", 20f, HearMePalette.TextMuted);
+
+            var view = section.gameObject.AddComponent<MicrophoneSetupView>();
+            HearMeSceneUtility.Wire(view, "recorder", Object.FindAnyObjectByType<MicrophoneRecorder>());
+            HearMeSceneUtility.Wire(view, "bridge", Object.FindAnyObjectByType<SessionRecordingBridge>());
+            HearMeSceneUtility.Wire(view, "consentToggle", consent);
+            HearMeSceneUtility.Wire(view, "explanationLabel", explanation);
+            HearMeSceneUtility.Wire(view, "deviceButton", device);
+            HearMeSceneUtility.Wire(view, "deviceLabel", deviceLabel);
+            HearMeSceneUtility.Wire(view, "levelFill", fill.rectTransform);
+            HearMeSceneUtility.Wire(view, "statusLabel", status);
+            return view;
         }
 
         private static TextMeshProUGUI SummaryRow(Transform parent, string name, string caption, int maxLines)
