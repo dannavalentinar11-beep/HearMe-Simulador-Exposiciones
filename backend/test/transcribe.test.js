@@ -71,6 +71,16 @@ test('sin voz devuelve transcripción vacía, sin inventar texto', async () => {
   assert.deepEqual(body.segments, []);
 });
 
+test('si el modelo principal está saturado, reintenta y usa un modelo de respaldo', async () => {
+  let calls = 0;
+  stub.state.nextGenerate = () => (++calls <= 2 ? { status: 503, body: { error: { message: 'high demand' } } } : transcriptReply('Hola a todos.'));
+  const res = await post('/api/transcribe', makeWav(3));
+  const body = await res.json();
+  assert.equal(res.status, 200, JSON.stringify(body));
+  assert.equal(calls, 3, 'dos intentos con el principal y uno con el respaldo');
+  assert.equal(body.model, 'models/gemini-2.0-flash');
+});
+
 test('rechaza audio que no es WAV PCM mono', async () => {
   const res = await post('/api/transcribe', Buffer.from('esto no es audio'));
   assert.equal(res.status, 400);

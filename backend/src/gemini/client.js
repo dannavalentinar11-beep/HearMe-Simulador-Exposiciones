@@ -2,7 +2,7 @@ import { config, isGeminiConfigured } from '../config.js';
 import { HearMeError, fromGeminiStatus, notConfigured } from '../errors.js';
 
 const REQUEST_TIMEOUT_MS = 180_000;
-let cachedModel = null;
+let cachedChain = null;
 
 function headers(extra = {}) {
   return { 'x-goog-api-key': config.geminiApiKey, ...extra };
@@ -40,10 +40,18 @@ export async function listModels() {
  * generateContent (sin variantes lite, de imagen, voz o tiempo real).
  */
 export async function resolveModel() {
-  if (cachedModel) return cachedModel;
+  return (await resolveModelChain())[0];
+}
+
+/**
+ * Modelo principal y respaldos (hasta 3): si el principal está saturado (503) se prueba el siguiente.
+ * Con GEMINI_MODEL configurado se usa solo ese.
+ */
+export async function resolveModelChain() {
+  if (cachedChain) return cachedChain;
   if (config.geminiModel) {
-    cachedModel = config.geminiModel.startsWith('models/') ? config.geminiModel : `models/${config.geminiModel}`;
-    return cachedModel;
+    cachedChain = [config.geminiModel.startsWith('models/') ? config.geminiModel : `models/${config.geminiModel}`];
+    return cachedChain;
   }
 
   const candidates = (await listModels())
@@ -57,17 +65,38 @@ export async function resolveModel() {
     throw new HearMeError(502, 'gemini_model', 'Tu clave no tiene acceso a un modelo Gemini «flash». Configura GEMINI_MODEL en backend/.env.');
   }
 
-  cachedModel = candidates[0].name;
-  return cachedModel;
+  cachedChain = candidates.slice(0, 3).map((c) => c.name);
+  return cachedChain;
 }
+
+const RETRYABLE = new Set(['gemini_unavailable', 'gemini_timeout', 'gemini_quota']);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Pide a Gemini una respuesta JSON que cumpla el esquema. Devuelve el objeto ya interpretado.
  * temperature baja: el análisis debe ser consistente y apegado al texto.
  */
-export async function generateJson({ parts, schema, systemInstruction, temperature = 0.2 }) {
+export async function generateJson(request) {
   if (!isGeminiConfigured()) throw notConfigured();
-  const model = await resolveModel();
+  const chain = await resolveModelChain();
+  let lastError;
+  for (const model of chain) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await generateWithModel(model, request);
+      } catch (error) {
+        lastError = error;
+        if (!RETRYABLE.has(error.code)) throw error;
+        console.warn(`[HearMe] ${model.replace('models/', '')} no respondió (${error.code}); ${attempt === 0 ? 'reintentando' : 'probando otro modelo'}.`);
+        await wait(attempt === 0 ? 1500 : 500);
+      }
+    }
+  }
+
+  throw lastError;
+}
+
+async function generateWithModel(model, { parts, schema, systemInstruction, temperature = 0.2 }) {
   const body = {
     contents: [{ role: 'user', parts }],
     generationConfig: {
@@ -163,5 +192,5 @@ export async function deleteFile(name) {
 
 /** Solo para pruebas. */
 export function resetModelCache() {
-  cachedModel = null;
+  cachedChain = null;
 }
