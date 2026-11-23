@@ -261,10 +261,9 @@ namespace HearMe.History
             }
 
             string path = selected.scriptFile;
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            if (string.IsNullOrEmpty(path) || !File.Exists(path) || !path.EndsWith(".docx"))
             {
-                path = ScriptExporter.Save(selected.result.topic, selected.Date,
-                    selected.script.ToPlainText(selected.result.topic, PracticeFormat.Date(selected.Date)));
+                path = ScriptExporter.SaveDocx(selected.result.topic, selected.Date, selected.script, PracticeFormat.Date(selected.Date));
                 string saved = path;
                 PracticeHistory.Update(selected.id, r => r.scriptFile = saved);
                 selected.scriptFile = path;

@@ -265,8 +265,7 @@ namespace HearMe.Results
 
             try
             {
-                savedScriptPath = HearMe.History.ScriptExporter.Save(result.topic, result.StartedAt,
-                    script.ToPlainText(result.topic, PracticeFormat.Date(result.StartedAt)));
+                savedScriptPath = HearMe.History.ScriptExporter.SaveDocx(result.topic, result.StartedAt, script, PracticeFormat.Date(result.StartedAt));
                 string path = savedScriptPath;
                 HearMe.History.PracticeHistory.Update(PracticeSessionStore.CurrentRecordId, r => r.scriptFile = path);
                 scriptFolderButton.gameObject.SetActive(true);

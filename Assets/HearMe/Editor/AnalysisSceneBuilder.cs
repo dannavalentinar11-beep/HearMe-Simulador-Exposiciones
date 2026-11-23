@@ -125,7 +125,7 @@ namespace HearMe.EditorTools
             HearMeUIFactory.SetLayoutSize(scriptButtons.gameObject, preferredHeight: 68f, flexibleWidth: 1f);
             Button generate = HearMeUIFactory.CreateButton("ScriptGenerateButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Sparkle, "Generar guion mejorado"), HearMeButtonStyle.Primary, 68f);
             HearMeUIFactory.SetLayoutSize(generate.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
-            Button download = HearMeUIFactory.CreateButton("ScriptDownloadButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Download, "Descargar guion (.txt)"), HearMeButtonStyle.Primary, 68f);
+            Button download = HearMeUIFactory.CreateButton("ScriptDownloadButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Download, "Descargar en Word (.docx)"), HearMeButtonStyle.Primary, 68f);
             HearMeUIFactory.SetLayoutSize(download.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);
             Button folder = HearMeUIFactory.CreateButton("ScriptFolderButton", scriptButtons, HearMeIcons.Label(HearMeIcons.Folder, "Abrir carpeta de guiones"), HearMeButtonStyle.Secondary, 68f);
             HearMeUIFactory.SetLayoutSize(folder.gameObject, preferredWidth: 380f, preferredHeight: 68f, flexibleWidth: 0f);

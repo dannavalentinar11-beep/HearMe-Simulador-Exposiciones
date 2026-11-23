@@ -100,7 +100,7 @@ namespace HearMe.EditorTools
             Button play = HearMeUIFactory.CreateButton("PlayButton", actions, HearMeIcons.Label(HearMeIcons.Headphones, "Escuchar mi audio"), HearMeButtonStyle.Primary, 60f);
             play.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
             HearMeUIFactory.SetLayoutSize(play.gameObject, preferredWidth: 280f, preferredHeight: 60f, flexibleWidth: 0f);
-            Button script = HearMeUIFactory.CreateButton("ScriptButton", actions, HearMeIcons.Label(HearMeIcons.Document, "Abrir guion"), HearMeButtonStyle.Secondary, 60f);
+            Button script = HearMeUIFactory.CreateButton("ScriptButton", actions, HearMeIcons.Label(HearMeIcons.Document, "Abrir guion (Word)"), HearMeButtonStyle.Secondary, 60f);
             script.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
             HearMeUIFactory.SetLayoutSize(script.gameObject, preferredWidth: 220f, preferredHeight: 60f, flexibleWidth: 0f);
             Button delete = HearMeUIFactory.CreateButton("DeleteButton", actions, HearMeIcons.Label(HearMeIcons.Delete, "Borrar práctica"), HearMeButtonStyle.Ghost, 60f);
