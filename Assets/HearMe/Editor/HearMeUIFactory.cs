@@ -484,6 +484,35 @@ namespace HearMe.EditorTools
             return panel;
         }
 
+        /// <summary>Texto largo con desplazamiento vertical (rueda del mouse, arrastre o dedo).</summary>
+        public static TextMeshProUGUI CreateScrollText(string name, Transform parent, float fontSize, out ScrollRect scroll)
+        {
+            Image frame = CreateImage(name, parent, HearMeSpriteGenerator.Rounded, HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.8f),
+                sliced: true, raycastTarget: true);
+            frame.pixelsPerUnitMultiplier = 0.8f;
+            scroll = frame.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            RectTransform viewport = CreateRect("Viewport", frame.transform);
+            Stretch(viewport, 24f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            RectTransform contentRect = CreateRect("Content", viewport);
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.sizeDelta = Vector2.zero;
+            AddVerticalLayout(contentRect.gameObject, 0f);
+            FitVertically(contentRect.gameObject);
+
+            TextMeshProUGUI text = CreateText("Text", contentRect, string.Empty, fontSize, HearMePalette.TextSoft);
+            scroll.viewport = viewport;
+            scroll.content = contentRect;
+            return text;
+        }
+
         public static void SelectFirst(GameObject target)
         {
             var eventSystem = Object.FindAnyObjectByType<EventSystem>();

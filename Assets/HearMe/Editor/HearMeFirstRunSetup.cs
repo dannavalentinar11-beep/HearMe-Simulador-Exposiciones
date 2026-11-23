@@ -39,10 +39,10 @@ namespace HearMe.EditorTools
         // Sube la versión cuando cambie el generador de una escena.
         private static readonly SceneBuilder[] Builders =
         {
-            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 3, "Paleta HearMe 2.0; la sesión sigue en segundo plano.", MainMenuSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 4, "Paleta HearMe 2.0; sesión en segundo plano; conexión con el servidor local.", MainMenuSceneBuilder.BuildWithoutPrompt),
             new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 3, "Paleta 2.0, duración de 1 min y «Presentación libre».", PracticeSetupSceneBuilder.BuildWithoutPrompt),
             new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 11, "Micrófono: consentimiento, prueba de nivel, indicador de grabación.", AuditoriumSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.ResultsScene, 3, "Resumen de voz medido con el micrófono.", ResultsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.ResultsScene, 4, "Transcripción con Gemini (con consentimiento) y métricas de ritmo y muletillas.", ResultsSceneBuilder.BuildWithoutPrompt),
         };
 
         /// <summary>

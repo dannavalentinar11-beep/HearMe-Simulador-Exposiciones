@@ -35,6 +35,8 @@ namespace HearMe.EditorTools
 
             // La exposición (temporizador, micrófono) sigue aunque la ventana pierda el foco.
             PlayerSettings.runInBackground = true;
+            // El servidor de HearMe corre en este equipo (http://localhost:3000); sin esto Unity bloquea HTTP.
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
             PlayerSettings.defaultScreenWidth = 1920;
             PlayerSettings.defaultScreenHeight = 1080;
         }

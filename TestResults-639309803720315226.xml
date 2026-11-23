@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="17" result="Passed" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0,3644851">
+  <test-suite type="TestSuite" id="1000" name="HearMe" fullname="HearMe" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0.364485" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1021" name="HearMe.Tests.Editor.dll" fullname="C:/Users/Usuario/HearMe/Library/ScriptAssemblies/HearMe.Tests.Editor.dll" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0.358760" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="26628" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1022" name="HearMe" fullname="HearMe" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0.358103" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1023" name="Tests" fullname="HearMe.Tests" runstate="Runnable" testcasecount="17" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0.357690" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="ApiClientIntegrationTests" fullname="HearMe.Tests.ApiClientIntegrationTests" classname="HearMe.Tests.ApiClientIntegrationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.299309" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1003" name="ServerErrorsArriveAsReadableMessages" fullname="HearMe.Tests.ApiClientIntegrationTests.ServerErrorsArriveAsReadableMessages" methodname="ServerErrorsArriveAsReadableMessages" classname="HearMe.Tests.ApiClientIntegrationTests" runstate="Runnable" seed="1281943323" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.252303" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="TranscribesThroughServerAndMeasuresLocally" fullname="HearMe.Tests.ApiClientIntegrationTests.TranscribesThroughServerAndMeasuresLocally" methodname="TranscribesThroughServerAndMeasuresLocally" classname="HearMe.Tests.ApiClientIntegrationTests" runstate="Runnable" seed="1643687402" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.035387" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1004" name="SpeechMetricsTests" fullname="HearMe.Tests.SpeechMetricsTests" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.016920" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1005" name="CountsFillersButNotNormalUses" fullname="HearMe.Tests.SpeechMetricsTests.CountsFillersButNotNormalUses" methodname="CountsFillersButNotNormalUses" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" seed="801250664" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.003954" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="EntoncesOnlyWhenRepetitive" fullname="HearMe.Tests.SpeechMetricsTests.EntoncesOnlyWhenRepetitive" methodname="EntoncesOnlyWhenRepetitive" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" seed="2019183618" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.001190" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1008" name="InaudibleIsNotAWord" fullname="HearMe.Tests.SpeechMetricsTests.InaudibleIsNotAWord" methodname="InaudibleIsNotAWord" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" seed="310727617" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.000799" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="TooShortHasNoPace" fullname="HearMe.Tests.SpeechMetricsTests.TooShortHasNoPace" methodname="TooShortHasNoPace" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" seed="1512652207" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.000586" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1010" name="WavEncoderWritesPcmHeader" fullname="HearMe.Tests.SpeechMetricsTests.WavEncoderWritesPcmHeader" methodname="WavEncoderWritesPcmHeader" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" seed="1331338151" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.002674" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="WordsPerMinuteUsesRecordedTime" fullname="HearMe.Tests.SpeechMetricsTests.WordsPerMinuteUsesRecordedTime" methodname="WordsPerMinuteUsesRecordedTime" classname="HearMe.Tests.SpeechMetricsTests" runstate="Runnable" seed="635506972" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.001834" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1011" name="VoiceActivityAnalyzerTests" fullname="HearMe.Tests.VoiceActivityAnalyzerTests" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0.039290" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1015" name="AbsoluteSilenceMeansNoSignal" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.AbsoluteSilenceMeansNoSignal" methodname="AbsoluteSilenceMeansNoSignal" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="607927569" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.005065" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1016" name="BackgroundNoiseIsNotSpeech" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.BackgroundNoiseIsNotSpeech" methodname="BackgroundNoiseIsNotSpeech" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="473188877" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.010693" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="MeasuresSpeakingTimeAndLongSilence" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.MeasuresSpeakingTimeAndLongSilence" methodname="MeasuresSpeakingTimeAndLongSilence" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="1249168461" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.012922" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="PcmBufferGrowsAndClamps" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.PcmBufferGrowsAndClamps" methodname="PcmBufferGrowsAndClamps" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="1621400154" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.000555" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1018" name="ResamplerConverts48kTo16kInChunks" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.ResamplerConverts48kTo16kInChunks" methodname="ResamplerConverts48kTo16kInChunks" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="1277445739" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:31Z" duration="0.001043" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="ShortPausesAreNotLongSilences" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.ShortPausesAreNotLongSilences" methodname="ShortPausesAreNotLongSilences" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="1343607413" result="Passed" start-time="2026-11-23 02:39:31Z" end-time="2026-11-23 02:39:32Z" duration="0.002040" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1014" name="SilenceBeforeSpeakingIsNotCounted" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.SilenceBeforeSpeakingIsNotCounted" methodname="SilenceBeforeSpeakingIsNotCounted" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="626687703" result="Passed" start-time="2026-11-23 02:39:32Z" end-time="2026-11-23 02:39:32Z" duration="0.001534" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1020" name="VoiceSummaryNeverInventsData" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.VoiceSummaryNeverInventsData" methodname="VoiceSummaryNeverInventsData" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="522572794" result="Passed" start-time="2026-11-23 02:39:32Z" end-time="2026-11-23 02:39:32Z" duration="0.002308" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1019" name="VoiceSummaryReportsWhenNoVoiceWasDetected" fullname="HearMe.Tests.VoiceActivityAnalyzerTests.VoiceSummaryReportsWhenNoVoiceWasDetected" methodname="VoiceSummaryReportsWhenNoVoiceWasDetected" classname="HearMe.Tests.VoiceActivityAnalyzerTests" runstate="Runnable" seed="1886120072" result="Passed" start-time="2026-11-23 02:39:32Z" end-time="2026-11-23 02:39:32Z" duration="0.000172" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/Usuario/AppData/LocalLow/HearMe/HearMe\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

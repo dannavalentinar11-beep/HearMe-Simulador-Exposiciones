@@ -1,0 +1,150 @@
+using System;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace HearMe.AI
+{
+    /// <summary>
+    /// Cliente del servidor de HearMe (backend Node.js). Unity nunca conoce la clave de Gemini:
+    /// solo la dirección del servidor (por defecto http://localhost:3000, configurable en PlayerPrefs).
+    /// </summary>
+    public static class HearMeApiClient
+    {
+        private const string UrlPref = "hearme.api.url";
+        public const string DefaultBaseUrl = "http://localhost:3000";
+
+        public static string BaseUrl
+        {
+            get => PlayerPrefs.GetString(UrlPref, DefaultBaseUrl).TrimEnd('/');
+            set
+            {
+                PlayerPrefs.SetString(UrlPref, value);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public static async Awaitable<ApiResult<HealthResponse>> HealthAsync()
+        {
+            using UnityWebRequest request = UnityWebRequest.Get($"{BaseUrl}/api/health");
+            request.timeout = 8;
+            return await SendAsync<HealthResponse>(request);
+        }
+
+        public static async Awaitable<ApiResult<TranscriptionResponse>> TranscribeAsync(byte[] wav)
+        {
+            using var request = new UnityWebRequest($"{BaseUrl}/api/transcribe", UnityWebRequest.kHttpVerbPOST)
+            {
+                uploadHandler = new UploadHandlerRaw(wav) { contentType = "audio/wav" },
+                downloadHandler = new DownloadHandlerBuffer(),
+                timeout = 300,
+            };
+            request.SetRequestHeader("Content-Type", "audio/wav");
+            return await SendAsync<TranscriptionResponse>(request);
+        }
+
+        private static async Awaitable<ApiResult<T>> SendAsync<T>(UnityWebRequest request) where T : class
+        {
+            try
+            {
+                await request.SendWebRequest();
+            }
+            catch (Exception)
+            {
+                // Unity lanza excepción si la petición falla; el detalle se lee abajo desde la petición.
+            }
+
+            string body = request.downloadHandler?.text ?? string.Empty;
+            if (request.result == UnityWebRequest.Result.ConnectionError)
+            {
+                return ApiResult<T>.Fail("server_offline",
+                    "No se pudo conectar con el servidor de HearMe. Inícialo con «Iniciar servidor HearMe» (carpeta backend) y vuelve a intentarlo.");
+            }
+
+            if (request.result == UnityWebRequest.Result.Success)
+            {
+                try
+                {
+                    T data = JsonUtility.FromJson<T>(body);
+                    return data != null ? ApiResult<T>.Ok(data) : ApiResult<T>.Fail("bad_response", "El servidor respondió en un formato inesperado.");
+                }
+                catch (ArgumentException)
+                {
+                    return ApiResult<T>.Fail("bad_response", "El servidor respondió en un formato inesperado.");
+                }
+            }
+
+            // Error HTTP con mensaje del servidor (ya redactado para el estudiante).
+            ErrorResponse error = null;
+            try
+            {
+                error = JsonUtility.FromJson<ErrorResponse>(body);
+            }
+            catch (ArgumentException)
+            {
+                // Sin cuerpo JSON.
+            }
+
+            if (request.responseCode == 0 && request.error != null && request.error.Contains("timeout", StringComparison.OrdinalIgnoreCase))
+            {
+                return ApiResult<T>.Fail("timeout", "El servidor tardó demasiado en responder. Inténtalo de nuevo.");
+            }
+
+            return ApiResult<T>.Fail(error?.error ?? $"http_{request.responseCode}",
+                !string.IsNullOrEmpty(error?.message) ? error.message : $"El servidor respondió con un error ({request.responseCode}).");
+        }
+    }
+
+    public readonly struct ApiResult<T>
+    {
+        private ApiResult(T data, string errorCode, string errorMessage)
+        {
+            Data = data;
+            ErrorCode = errorCode;
+            ErrorMessage = errorMessage;
+        }
+
+        public T Data { get; }
+        public string ErrorCode { get; }
+        public string ErrorMessage { get; }
+        public bool Success => ErrorCode == null;
+
+        public static ApiResult<T> Ok(T data) => new ApiResult<T>(data, null, null);
+        public static ApiResult<T> Fail(string code, string message) => new ApiResult<T>(default, code, message);
+    }
+
+    [Serializable]
+    public class HealthResponse
+    {
+        public bool ok;
+        public bool geminiConfigured;
+        public string model;
+        public string message;
+    }
+
+    [Serializable]
+    public class TranscriptionSegment
+    {
+        public float startSeconds;
+        public float endSeconds;
+        public string text;
+    }
+
+    [Serializable]
+    public class TranscriptionResponse
+    {
+        public string model;
+        public float audioSeconds;
+        public bool speechDetected;
+        public string language;
+        public string transcript;
+        public TranscriptionSegment[] segments;
+    }
+
+    [Serializable]
+    public class ErrorResponse
+    {
+        public string error;
+        public string message;
+    }
+}

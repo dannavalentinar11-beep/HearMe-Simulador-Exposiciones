@@ -17,14 +17,6 @@ namespace HearMe.EditorTools
     {
         private const int BuildIndex = 3;
 
-        private static readonly string[] FutureIndicators =
-        {
-            "Transcripción del discurso",
-            "Ritmo de habla (palabras por minuto)",
-            "Palabras de relleno (muletillas)",
-            "Análisis, correcciones y preguntas con IA",
-        };
-
         [MenuItem("HearMe/Construir escena/4. Resultados", priority = 4)]
         private static void BuildFromMenu()
         {
@@ -74,7 +66,7 @@ namespace HearMe.EditorTools
             right.offsetMax = new Vector2(-120f, -250f);
             HearMeUIFactory.AddVerticalLayout(right.gameObject, 24f);
             CreateDurationCard(right, controller);
-            CreateFutureCard(right);
+            CreateAnalysisCard(right, root);
 
             HearMeSceneUtility.SaveScene(scene, HearMeEditorPaths.ResultsScene);
             HearMeSceneUtility.AddToBuild(HearMeEditorPaths.ResultsScene, BuildIndex);
@@ -145,32 +137,69 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "pausesLabel", pauses);
         }
 
-        /// <summary>Indicadores previstos para fases posteriores, marcados claramente como no disponibles.</summary>
-        private static void CreateFutureCard(Transform parent)
+        /// <summary>
+        /// Tarjeta «Tu voz con IA»: estado del servidor, botón de transcripción (con consentimiento previo),
+        /// métricas calculadas en el equipo y acceso a la transcripción.
+        /// </summary>
+        private static void CreateAnalysisCard(Transform parent, Transform canvasRoot)
         {
-            Image card = HearMeUIFactory.CreateCard("FutureIndicatorsCard", parent, new RectOffset(40, 40, 30, 30), 12f);
+            Image card = HearMeUIFactory.CreateCard("VoiceAnalysisCard", parent, new RectOffset(40, 40, 30, 30), 14f);
             HearMeUIFactory.SetLayoutSize(card.gameObject).flexibleHeight = 1f;
-            HearMeUIFactory.CreateText("Title", card.transform, "Indicadores en desarrollo", 28f, HearMePalette.TextPrimary, FontStyles.Bold);
-            HearMeUIFactory.CreateText("Note", card.transform, "Requieren análisis de voz e IA y se activarán en fases posteriores del proyecto.", 20f, HearMePalette.TextMuted);
+            HearMeUIFactory.CreateText("Title", card.transform, "Tu voz con IA", 28f, HearMePalette.TextPrimary, FontStyles.Bold);
+            TextMeshProUGUI status = HearMeUIFactory.CreateText("AiStatus", card.transform, "—", 20f, HearMePalette.TextMuted);
+            TextMeshProUGUI metrics = HearMeUIFactory.CreateText("AiMetrics", card.transform, string.Empty, 22f, HearMePalette.TextPrimary);
+            metrics.lineSpacing = 8f;
 
-            foreach (string indicator in FutureIndicators)
-            {
-                RectTransform row = HearMeUIFactory.CreateRect("Indicator", card.transform);
-                HorizontalLayoutGroup layout = HearMeUIFactory.AddHorizontalLayout(row.gameObject, 12f);
-                layout.childForceExpandWidth = false;
-                HearMeUIFactory.SetLayoutSize(row.gameObject, preferredHeight: 40f);
+            RectTransform spacer = HearMeUIFactory.CreateRect("Spacer", card.transform);
+            HearMeUIFactory.SetLayoutSize(spacer.gameObject, flexibleWidth: 1f).flexibleHeight = 1f;
 
-                TextMeshProUGUI label = HearMeUIFactory.CreateText("Label", row, indicator, 22f, HearMePalette.TextPrimary, alignment: TextAlignmentOptions.MidlineLeft);
-                label.textWrappingMode = TextWrappingModes.NoWrap;
-                label.overflowMode = TextOverflowModes.Ellipsis;
-                HearMeUIFactory.SetLayoutSize(label.gameObject, flexibleWidth: 1f);
+            RectTransform buttons = HearMeUIFactory.CreateRect("AiButtons", card.transform);
+            HorizontalLayoutGroup row = HearMeUIFactory.AddHorizontalLayout(buttons.gameObject, 14f);
+            row.childForceExpandWidth = false;
+            HearMeUIFactory.SetLayoutSize(buttons.gameObject, preferredHeight: 64f, flexibleWidth: 1f);
+            Button transcribe = HearMeUIFactory.CreateButton("TranscribeButton", buttons, "Transcribir y medir mi discurso", HearMeButtonStyle.Primary, 64f);
+            transcribe.GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
+            HearMeUIFactory.SetLayoutSize(transcribe.gameObject, preferredWidth: 420f, preferredHeight: 64f, flexibleWidth: 0f);
+            Button viewTranscript = HearMeUIFactory.CreateButton("TranscriptButton", buttons, "Ver transcripción", HearMeButtonStyle.Secondary, 64f);
+            viewTranscript.GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
+            HearMeUIFactory.SetLayoutSize(viewTranscript.gameObject, preferredWidth: 280f, preferredHeight: 64f, flexibleWidth: 0f);
 
-                Image chip = HearMeUIFactory.CreateImage("Chip", row, HearMeSpriteGenerator.Rounded, HearMePalette.VioletMuted, sliced: true);
-                chip.pixelsPerUnitMultiplier = 1.5f;
-                HearMeUIFactory.SetLayoutSize(chip.gameObject, preferredWidth: 170f, preferredHeight: 36f, flexibleWidth: 0f);
-                TextMeshProUGUI chipText = HearMeUIFactory.CreateText("Text", chip.transform, "No disponible", 18f, HearMePalette.TextMuted, alignment: TextAlignmentOptions.Center);
-                HearMeUIFactory.Stretch(chipText.rectTransform);
-            }
+            // Consentimiento antes de enviar el audio.
+            UIPanel consent = HearMeUIFactory.CreateModal("AiConsentModal", canvasRoot, "Enviar tu audio a Gemini", new Vector2(1100f, 640f), out RectTransform consentBody);
+            TextMeshProUGUI consentText = HearMeUIFactory.CreateText("Text", consentBody, "—", 23f, HearMePalette.TextSoft);
+            HearMeUIFactory.SetLayoutSize(consentText.gameObject, flexibleWidth: 1f);
+            RectTransform consentSpacer = HearMeUIFactory.CreateRect("Spacer", consentBody);
+            HearMeUIFactory.SetLayoutSize(consentSpacer.gameObject, flexibleWidth: 1f).flexibleHeight = 1f;
+            RectTransform consentButtons = HearMeUIFactory.CreateRect("Buttons", consentBody);
+            HorizontalLayoutGroup consentRow = HearMeUIFactory.AddHorizontalLayout(consentButtons.gameObject, 16f, TextAnchor.MiddleRight);
+            consentRow.childForceExpandWidth = false;
+            HearMeUIFactory.SetLayoutSize(consentButtons.gameObject, preferredHeight: 72f, flexibleWidth: 1f);
+            Button cancel = HearMeUIFactory.CreateButton("ConsentCancelButton", consentButtons, "No enviar", HearMeButtonStyle.Ghost, 72f);
+            HearMeUIFactory.SetLayoutSize(cancel.gameObject, preferredWidth: 220f, preferredHeight: 72f, flexibleWidth: 0f);
+            Button accept = HearMeUIFactory.CreateButton("ConsentAcceptButton", consentButtons, "Enviar y transcribir", HearMeButtonStyle.Primary, 72f);
+            HearMeUIFactory.SetLayoutSize(accept.gameObject, preferredWidth: 320f, preferredHeight: 72f, flexibleWidth: 0f);
+
+            // Transcripción completa con desplazamiento.
+            UIPanel transcriptPanel = HearMeUIFactory.CreateModal("TranscriptModal", canvasRoot, "Transcripción de tu exposición", new Vector2(1300f, 820f), out RectTransform transcriptBody);
+            HearMeUIFactory.CreateText("Note", transcriptBody, "Texto devuelto por Gemini, tal como lo transcribió (incluye las muletillas).", 20f, HearMePalette.TextMuted);
+            TextMeshProUGUI transcriptText = HearMeUIFactory.CreateScrollText("TranscriptScroll", transcriptBody, 24f, out ScrollRect transcriptScroll);
+            HearMeUIFactory.SetLayoutSize(transcriptScroll.gameObject, flexibleWidth: 1f).flexibleHeight = 1f;
+            Button close = HearMeUIFactory.CreateButton("TranscriptCloseButton", transcriptBody, "Cerrar", HearMeButtonStyle.Secondary, 64f);
+            HearMeUIFactory.SetLayoutSize(close.gameObject, preferredWidth: 220f, preferredHeight: 64f, flexibleWidth: 0f);
+
+            var controller = card.gameObject.AddComponent<AiTranscriptionController>();
+            HearMeSceneUtility.Wire(controller, "statusLabel", status);
+            HearMeSceneUtility.Wire(controller, "metricsLabel", metrics);
+            HearMeSceneUtility.Wire(controller, "transcribeButton", transcribe);
+            HearMeSceneUtility.Wire(controller, "transcribeButtonLabel", transcribe.GetComponentInChildren<TextMeshProUGUI>());
+            HearMeSceneUtility.Wire(controller, "transcriptButton", viewTranscript);
+            HearMeSceneUtility.Wire(controller, "consentPanel", consent);
+            HearMeSceneUtility.Wire(controller, "consentText", consentText);
+            HearMeSceneUtility.Wire(controller, "consentAcceptButton", accept);
+            HearMeSceneUtility.Wire(controller, "consentCancelButton", cancel);
+            HearMeSceneUtility.Wire(controller, "transcriptPanel", transcriptPanel);
+            HearMeSceneUtility.Wire(controller, "transcriptText", transcriptText);
+            HearMeSceneUtility.Wire(controller, "transcriptCloseButton", close);
         }
 
         private static TextMeshProUGUI Row(Transform parent, string caption, int lines)

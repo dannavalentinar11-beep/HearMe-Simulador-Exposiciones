@@ -20,13 +20,18 @@ namespace HearMe.Audio
             }
         }
 
-        /// <summary>
-        /// Texto que explica el uso del audio en esta versión. Debe cambiar cuando se active el envío a la IA
-        /// (Módulo 7): entonces se pedirá un consentimiento adicional antes de enviar el audio.
-        /// </summary>
+        /// <summary>Uso del audio al grabar (se muestra en la preparación).</summary>
         public const string Explanation =
-            "Tu voz se usa solo para analizar esta práctica. El audio se procesa en este equipo para medir cuánto hablas " +
-            "y tus silencios largos, se guarda solo en memoria y se borra al practicar de nuevo o al cerrar HearMe. " +
-            "No se envía a ningún servicio externo. Puedes practicar sin grabar.";
+            "Tu voz se usa solo para analizar esta práctica. Se procesa en este equipo para medir cuánto hablas y tus " +
+            "silencios largos, y se guarda solo en memoria hasta practicar de nuevo o cerrar HearMe. No sale del equipo " +
+            "sin tu permiso: si eliges el análisis con IA, te pediremos autorización antes de enviarlo. Puedes practicar sin grabar.";
+
+        /// <summary>Consentimiento específico antes de enviar el audio a Gemini (se pide cada vez).</summary>
+        public const string AiUploadExplanation =
+            "Para transcribir tu exposición, HearMe enviará el audio de esta práctica a Gemini, un servicio de Google, " +
+            "a través del servidor de HearMe instalado en este equipo. Google procesa el audio para devolver el texto. " +
+            "En el plan gratuito de Gemini, Google puede usar el contenido enviado para mejorar sus productos.\n\n" +
+            "HearMe no guarda el audio: lo borra de la memoria al terminar la transcripción y, si se subió como archivo, " +
+            "lo elimina de Gemini. Las métricas (ritmo y muletillas) se calculan después en tu equipo.";
     }
 }

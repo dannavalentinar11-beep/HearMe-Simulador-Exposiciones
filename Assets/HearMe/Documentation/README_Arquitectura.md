@@ -60,6 +60,20 @@ Código en `Scripts/Audio` (namespace `HearMe.Audio`):
   conversión 48→16 kHz y textos de resultados. Ejecutar: Window > General > Test Runner, o
   `Unity -batchmode -runTests -testPlatform EditMode`.
 
+## HearMe 2.0 — Módulos 3 y 7 (servidor, transcripción y métricas)
+- **Servidor** `backend/` (Node.js + Express 5): `GET /api/health`, `POST /api/transcribe`. Guarda la clave de Gemini
+  en `backend/.env`, elige solo el modelo «flash» estable más reciente, sube audios grandes con la API de archivos y
+  los borra al terminar, traduce los errores (clave inválida, cuota, sin internet) a mensajes claros. Ver `backend/README.md`.
+- **Unity** (`Scripts/AI`): `HearMeApiClient` (UnityWebRequest, `http://localhost:3000`), `WavEncoder`,
+  `SpeechMetrics` (palabras, palabras por minuto con rango 110–160 y muletillas por reglas explícitas que distinguen
+  «este tema» de «…, este, …»; «entonces» solo si es repetitivo).
+- **Resultados** → tarjeta «Tu voz con IA» (`AiTranscriptionController`): comprueba el servidor; si no está o falta
+  la clave lo dice. Antes de enviar pide consentimiento explícito (qué se envía, a quién, uso en el plan gratuito, borrado).
+  Al recibir la transcripción borra el audio de la memoria y muestra palabras, ritmo, muletillas y silencios, más la
+  transcripción completa con desplazamiento.
+- Pruebas: 11 del servidor (`npm test`, Gemini simulado) y 17 de Unity, incluidas 2 de integración Unity → servidor
+  (se omiten si el servidor de prueba no está en marcha).
+
 ## Controles en el auditorio
 - **Iniciar exposición** o **Espacio**: comienza el temporizador y pasa a la vista del orador.
 - **Pausar / Continuar** o **Espacio**; **Esc** pausa.
