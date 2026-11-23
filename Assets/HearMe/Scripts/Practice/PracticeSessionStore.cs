@@ -1,0 +1,90 @@
+using UnityEngine;
+
+namespace HearMe.Practice
+{
+    /// <summary>
+    /// Conserva la configuración de la práctica entre escenas (configuración → auditorio → resultados).
+    /// La última configuración también se guarda en PlayerPrefs para precargar el formulario.
+    /// </summary>
+    public static class PracticeSessionStore
+    {
+        private const string LastConfigKey = "hearme.practice.lastConfig";
+
+        /// <summary>Configuración de la sesión actual; null si aún no se ha configurado.</summary>
+        public static PracticeConfig CurrentConfig { get; private set; }
+
+        public static bool HasConfig => CurrentConfig != null;
+
+        /// <summary>Resultado de la última sesión finalizada; null si aún no hay ninguna.</summary>
+        public static PracticeResult LastResult { get; private set; }
+
+        public static void SetResult(PracticeResult result)
+        {
+            LastResult = result;
+        }
+
+        private static PracticeConfig fallbackConfig;
+
+        /// <summary>
+        /// Configuración a usar en el auditorio. Si se abrió la escena directamente (sin pasar por
+        /// la configuración), usa la última guardada o valores por defecto, sin modificar CurrentConfig.
+        /// </summary>
+        public static PracticeConfig ActiveConfig
+        {
+            get
+            {
+                if (CurrentConfig != null)
+                {
+                    return CurrentConfig;
+                }
+
+                return fallbackConfig ?? (fallbackConfig = GetConfigForEditing());
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            CurrentConfig = null;
+            fallbackConfig = null;
+            LastResult = null;
+        }
+
+        public static void SetConfig(PracticeConfig config)
+        {
+            CurrentConfig = config.Clone();
+            CurrentConfig.topic = CurrentConfig.topic.Trim();
+            PlayerPrefs.SetString(LastConfigKey, JsonUtility.ToJson(CurrentConfig));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Configuración actual, o la última guardada, o valores por defecto.</summary>
+        public static PracticeConfig GetConfigForEditing()
+        {
+            if (CurrentConfig != null)
+            {
+                return CurrentConfig.Clone();
+            }
+
+            string json = PlayerPrefs.GetString(LastConfigKey, string.Empty);
+            if (!string.IsNullOrEmpty(json))
+            {
+                try
+                {
+                    PracticeConfig saved = JsonUtility.FromJson<PracticeConfig>(json);
+                    if (saved != null)
+                    {
+                        saved.targetMinutes = PracticeOptions.TargetMinutes[PracticeOptions.IndexOfMinutes(saved.targetMinutes)];
+                        return saved;
+                    }
+                }
+                catch (System.ArgumentException)
+                {
+                    // Datos corruptos: se ignoran y se usan los valores por defecto.
+                }
+            }
+
+            return new PracticeConfig();
+        }
+    }
+}

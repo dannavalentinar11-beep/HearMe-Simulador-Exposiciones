@@ -1,0 +1,25 @@
+Inicio de la prueba del flujo completo.
+OK  Escena MainMenu
+    Clic en StartPracticeButton
+OK  Escena PracticeSetup
+    Clic en StartButton
+OK  Escena Auditorium
+OK  Temporizador en 00:00 antes de iniciar
+    Clic en StartButton
+OK  Estado 'Exposición en curso' tras iniciar
+OK  El temporizador avanza (00:03)
+    Clic en PauseButton
+OK  Estado 'En pausa' tras pausar
+OK  El botón cambia a 'Continuar'
+OK  El tiempo se detiene en pausa (00:03)
+    Clic en PauseButton
+OK  Estado 'Exposición en curso' tras continuar
+    Clic en FinishButton
+OK  Escena Results
+OK  Duración registrada sin contar la pausa (00:05, esperado ~00:05)
+OK  Tema conservado ('Prueba automática: energías renovables')
+OK  Pausas registradas ('1 pausa(s) · 00:03 en pausa')
+Resultados: duración 00:05 · Objetivo: 03:00 · Por debajo del objetivo (faltaron 02:54) · lunes, 9 de noviembre de 2026 · 20:17
+    Clic en MenuButton
+OK  Escena MainMenu
+PRUEBA SUPERADA

@@ -1,0 +1,33 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.utmp/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.unityproj
+*.log
+*.blend1
+
+# Compilaciones (se regeneran con HearMe > Compilar …)
+/Build/
+/BuildAndroid/
+/BuildWeb/
+/BuildWebPublicada/
+
+# Backend: nunca subir la clave ni dependencias
+backend/node_modules/
+backend/.env
+backend/tmp/
+
+# Sistema
+.DS_Store
+Thumbs.db

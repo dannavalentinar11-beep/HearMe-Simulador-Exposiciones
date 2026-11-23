@@ -1,0 +1,114 @@
+using HearMe.Core;
+using HearMe.Practice;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HearMe.Results
+{
+    /// <summary>
+    /// Pantalla de resultados: muestra solo datos reales registrados por el temporizador
+    /// (tema, duración, fecha, estado y pausas). Los indicadores de voz e IA se muestran como
+    /// "no disponibles" porque pertenecen a fases posteriores del proyecto.
+    /// </summary>
+    public class PracticeResultsController : MonoBehaviour
+    {
+        [Header("Resumen")]
+        [SerializeField] private TMP_Text topicLabel;
+        [SerializeField] private TMP_Text modalityLabel;
+        [SerializeField] private TMP_Text difficultyLabel;
+        [SerializeField] private TMP_Text dateLabel;
+        [SerializeField] private TMP_Text statusLabel;
+
+        [Header("Duración")]
+        [SerializeField] private TMP_Text durationLabel;
+        [SerializeField] private TMP_Text targetLabel;
+        [SerializeField] private TMP_Text comparisonLabel;
+        [SerializeField] private TMP_Text pausesLabel;
+
+        [Header("Acciones")]
+        [SerializeField] private Button menuButton;
+        [SerializeField] private Button againButton;
+
+        private void OnEnable()
+        {
+            if (!HasReferences())
+            {
+                enabled = false;
+                return;
+            }
+
+            menuButton.onClick.AddListener(OnMenu);
+            againButton.onClick.AddListener(OnAgain);
+        }
+
+        private void OnDisable()
+        {
+            if (!HasReferences(logErrors: false))
+            {
+                return;
+            }
+
+            menuButton.onClick.RemoveListener(OnMenu);
+            againButton.onClick.RemoveListener(OnAgain);
+        }
+
+        private void Start()
+        {
+            PracticeResult result = PracticeSessionStore.LastResult;
+            if (result == null)
+            {
+                ShowEmpty();
+                return;
+            }
+
+            topicLabel.text = string.IsNullOrEmpty(result.topic) ? "Tema sin definir" : result.topic;
+            modalityLabel.text = PracticeOptions.GetLabel(result.modality);
+            difficultyLabel.text = PracticeOptions.GetLabel(result.difficulty);
+            dateLabel.text = PracticeFormat.Date(result.StartedAt);
+            statusLabel.text = "Finalizada por el estudiante";
+            durationLabel.text = PracticeFormat.Duration(result.durationSeconds);
+            targetLabel.text = $"Objetivo: {PracticeFormat.Duration(result.TargetSeconds)}";
+            comparisonLabel.text = PracticeFormat.TargetComparison(result);
+            pausesLabel.text = result.pauseCount == 0
+                ? "Sin pausas"
+                : $"{result.pauseCount} pausa(s) · {PracticeFormat.Duration(result.pausedSeconds)} en pausa";
+        }
+
+        private void ShowEmpty()
+        {
+            topicLabel.text = "No hay una sesión registrada";
+            modalityLabel.text = "—";
+            difficultyLabel.text = "—";
+            dateLabel.text = "—";
+            statusLabel.text = "Sin datos: completa una práctica para ver tus resultados";
+            durationLabel.text = "--:--";
+            targetLabel.text = string.Empty;
+            comparisonLabel.text = string.Empty;
+            pausesLabel.text = string.Empty;
+        }
+
+        private void OnMenu()
+        {
+            SceneLoader.Load(SceneNames.MainMenu);
+        }
+
+        private void OnAgain()
+        {
+            SceneLoader.Load(SceneNames.PracticeSetup);
+        }
+
+        private bool HasReferences(bool logErrors = true)
+        {
+            bool ok = topicLabel != null && modalityLabel != null && difficultyLabel != null && dateLabel != null
+                      && statusLabel != null && durationLabel != null && targetLabel != null
+                      && comparisonLabel != null && pausesLabel != null && menuButton != null && againButton != null;
+            if (!ok && logErrors)
+            {
+                Debug.LogError("[HearMe] PracticeResultsController tiene referencias sin asignar en el Inspector.", this);
+            }
+
+            return ok;
+        }
+    }
+}

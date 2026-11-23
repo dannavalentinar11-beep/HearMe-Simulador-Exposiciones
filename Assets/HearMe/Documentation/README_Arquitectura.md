@@ -1,0 +1,64 @@
+# HearMe — MVP (Unity 6000.4.1f1 · URP 17.4)
+
+Simulador 3D para practicar exposiciones frente a un público virtual.
+
+## Flujo implementado y probado
+Menú principal → Configuración de práctica → Auditorio 3D → Iniciar exposición → Pausar → Continuar → Finalizar → Resultados → Menú principal.
+
+Prueba automatizada: **HearMe > Probar flujo completo** (resultado: PRUEBA SUPERADA). Informe y capturas en `Evidencias/` (fuera de Assets).
+
+## Escenas (Assets/HearMe/Scenes, en este orden en el build)
+| # | Escena | Contenido |
+|---|---|---|
+| 0 | MainMenu | Marca, «Practica. Expón. Mejora.», Comenzar práctica, Cómo funciona, Configuración (volumen, pantalla completa), Salir. |
+| 1 | PracticeSetup | Tema (3–120 caracteres, validado), modalidad, dificultad del público, duración objetivo (3–20 min) y resumen. Se conserva en la sesión y se precarga la próxima vez. |
+| 2 | Auditorium | Sala, escenario, atril, pantalla con el tema, graderío de 160 sillas, 41 personas animadas, iluminación URP, cámara con vista del orador y de la sala, HUD y barra de sesión. |
+| 3 | Results | Tema, modalidad, dificultad, fecha, estado, duración real, objetivo y comparación, pausas. Indicadores de voz/IA marcados «No disponible». |
+
+Las escenas se generan con código (menú **HearMe > Construir escena**) y quedan editables en el Editor.
+`HearMeFirstRunSetup` las mantiene al día: cuando cambia la versión de un generador, Unity las regenera solo
+(sale de Play si hace falta). Para volver a pedir confirmación, pon `AutoApply = false` en ese archivo.
+
+## Código
+| Carpeta | Responsabilidad |
+|---|---|
+| `Scripts/Core` | `SceneLoader` + `ScreenFader` (cambio de escena con fundido), `AppSettings` (PlayerPrefs), `ApplicationQuitter`, `SceneNames`. |
+| `Scripts/Practice` | Modelo y lógica: `PracticeConfig`, `PracticeOptions`, `PracticeSessionStore`, `PracticeTimer` (cronómetro independiente de timeScale), `PracticeSessionController` (Iniciar/Pausar/Continuar/Finalizar), `PracticeResult`, `PracticeFormat`; público: `AudienceProfile`, `AudienceMember` (lógica), `AudienceAnimatedVisual` (Animator + IK de mirada y manos), `AudiencePrimitiveVisual` (respaldo sin modelos), `AudienceController`; `AuditoriumCameraRig`, `PresentationScreen`. |
+| `Scripts/UI` | Controladores de pantalla (`MainMenuController`, `PracticeSetupController`, `AuditoriumHUDController`, `SessionControlsView`) y componentes reutilizables (`UIPanel`, `UIButtonFeedback`, `OptionSelector`, `NoticeToast`, `HearMePalette`). |
+| `Scripts/Results` | `PracticeResultsController`. |
+| `Editor` | Generadores de escenas, materiales, público, importación de modelos, captura y prueba automatizada. No entra en el build. |
+
+Ensamblados: `HearMe.Runtime` (UI, TextMeshPro, Input System) y `HearMe.Editor` (solo Editor; además URP).
+
+## Controles en el auditorio
+- **Iniciar exposición** o **Espacio**: comienza el temporizador y pasa a la vista del orador.
+- **Pausar / Continuar** o **Espacio**; **Esc** pausa.
+- **Finalizar**: guarda el resultado y abre Resultados. «Salir» solo está disponible antes de iniciar.
+- **Ver la sala / Vista del orador**: cambia la cámara. **Clic derecho + mouse**: mirar al público.
+
+## Celular y tableta (Android)
+- `AdaptiveCanvasScaler` (se añade solo a todos los canvas): en pantallas más anchas que 16:9 (celulares en
+  horizontal, 19.5:9, 20:9) la interfaz se ajusta a la altura; en las más estrechas (4:3, 16:10) al ancho. Así siempre
+  cabe completa. Verificado a 20:9 y 4:3 en las cuatro pantallas.
+- Táctil: deslizar un dedo sobre la sala mueve la mirada (vista del orador); los botones funcionan con toques.
+  Las indicaciones cambian a «Desliza el dedo…» y se omiten los atajos de teclado. El botón Atrás de Android
+  equivale a Esc (pausa / volver). La opción «Pantalla completa» se oculta en el celular.
+- Compilar: **HearMe > Compilar para celular (Android APK)** → `BuildAndroid/HearMe.apk` (horizontal, ARM64, IL2CPP,
+  respeta la muesca de la cámara). Requiere el módulo Android Build Support de Unity Hub.
+
+## Público
+- Personajes de **Mixamo (Adobe)**: James, Megan, Kate, Louise, Leonard (`Art/Models/Audience/Characters`).
+  Licencia de Mixamo: uso libre de regalías en proyectos; no se redistribuyen los archivos sueltos. Registrar en el F-09.
+- Animaciones sentadas de Mixamo (`Art/Models/Audience/Animations`): SittingIdle (atento), SittingTalking (mira a un lado),
+  SittingClap, SittingDisapproval, SittingAndPointing. «Sitting» (en el suelo) y «TypeToSit» se excluyen.
+- Remy se omite automáticamente: su FBX mide 4,15 m (escala/geometría extra).
+- Dificultad → distracción: Básica 8 %, Intermedia 25 %, Avanzada 45 % (comportamiento simulado; aún no reacciona a la voz).
+- Importación automática (`HearMeModelImportRules`): Humanoid, animaciones en bucle sin desplazar la raíz,
+  texturas extraídas, mapas normales correctos y máximo 1024 px (RNF-02).
+
+## Qué NO hace todavía (fuera del alcance del MVP, F-13)
+Reconocimiento de voz, ritmo, pausas de voz, palabras de relleno y preguntas con IA (Gemini). La pantalla de
+resultados los muestra como «No disponible»; no se inventan datos.
+
+## Paleta
+Azul noche `#070B1E` / `#0E1433` / `#171E45` · Violeta `#7B5CFF` / `#26245E` · Turquesa `#2EE6D6` · Texto `#F4F6FF` / `#A9B0D6`
