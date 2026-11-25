@@ -33,6 +33,18 @@ namespace HearMe.Practice
             initialized = true;
         }
 
+        /// <summary>Detiene la lógica de atención y reproduce una reacción predefinida (comportamiento simulado).</summary>
+        public void React(string reaction)
+        {
+            if (!initialized)
+            {
+                return;
+            }
+
+            initialized = false;
+            visual.PlayReaction(reaction);
+        }
+
         private void Update()
         {
             if (!initialized)

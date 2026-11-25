@@ -195,9 +195,9 @@ namespace HearMe.EditorTools
             const int width = 960;
             const int height = 540;
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            Color deep = new Color32(0x0D, 0x14, 0x26, 0xFF);
-            Color mid = new Color32(0x15, 0x22, 0x40, 0xFF);
-            Color high = new Color32(0x24, 0x2A, 0x5C, 0xFF);
+            Color deep = new Color32(0x0C, 0x0E, 0x1A, 0xFF);
+            Color mid = new Color32(0x15, 0x16, 0x2B, 0xFF);
+            Color high = new Color32(0x26, 0x22, 0x45, 0xFF);
             var random = new System.Random(11);
 
             for (int y = 0; y < height; y++)

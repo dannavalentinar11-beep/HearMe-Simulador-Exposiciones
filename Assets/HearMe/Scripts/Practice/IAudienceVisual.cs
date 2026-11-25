@@ -12,5 +12,8 @@ namespace HearMe.Practice
 
         /// <param name="lookAwayYaw">Grados hacia los que mira cuando se distrae mirando a un lado.</param>
         void SetState(AudienceState state, float lookAwayYaw);
+
+        /// <summary>Reacción breve predefinida (por ejemplo, aplaudir al final). Es un comportamiento simulado.</summary>
+        void PlayReaction(string reaction);
     }
 }

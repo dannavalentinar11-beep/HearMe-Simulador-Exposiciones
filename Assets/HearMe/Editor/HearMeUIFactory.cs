@@ -206,7 +206,7 @@ namespace HearMe.EditorTools
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fitter.aspectRatio = photo.rect.width / photo.rect.height;
 
-            Image tint = CreateImage("Tint", root, null, HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.45f));
+            Image tint = CreateImage("Tint", root, null, HearMePalette.WithAlpha(HearMePalette.NightDeep, 0.66f));
             Stretch(tint.rectTransform);
             Image scrim = CreateImage("Scrim", root, HearMeSpriteGenerator.Scrim, HearMePalette.NightDeep);
             Stretch(scrim.rectTransform);

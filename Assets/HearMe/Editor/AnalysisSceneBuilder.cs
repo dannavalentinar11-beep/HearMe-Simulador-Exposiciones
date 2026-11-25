@@ -63,6 +63,8 @@ namespace HearMe.EditorTools
 
             Button back = HearMeUIFactory.CreateButton("BackButton", root, HearMeIcons.Label(HearMeIcons.Back, "Volver a resultados"), HearMeButtonStyle.Secondary, 72f);
             HearMeUIFactory.Place((RectTransform)back.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -70f), new Vector2(320f, 72f));
+            Button questions = HearMeUIFactory.CreateButton("QuestionsButton", root, HearMeIcons.Label(HearMeIcons.Groups, "Preguntas del público"), HearMeButtonStyle.Primary, 72f);
+            HearMeUIFactory.Place((RectTransform)questions.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-460f, -70f), new Vector2(380f, 72f));
 
             // Estado (cargando / error) centrado.
             RectTransform statusBox = HearMeUIFactory.CreateRect("StatusBox", root);
@@ -137,6 +139,7 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "statusLabel", status);
             HearMeSceneUtility.Wire(controller, "retryButton", retry);
             HearMeSceneUtility.Wire(controller, "backButton", back);
+            HearMeSceneUtility.Wire(controller, "questionsButton", questions);
             HearMeSceneUtility.Wire(controller, "scrollRoot", scrollRoot);
             HearMeSceneUtility.Wire(controller, "overallScoreLabel", score);
             HearMeSceneUtility.Wire(controller, "scoreRing", ring);

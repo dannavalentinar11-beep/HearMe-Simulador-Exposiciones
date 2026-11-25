@@ -13,6 +13,7 @@ namespace HearMe.EditorTools
         public const string ResultsScene = Scenes + "/Results.unity";
         public const string AnalysisScene = Scenes + "/Analysis.unity";
         public const string HistoryScene = Scenes + "/History.unity";
+        public const string QuestionsScene = Scenes + "/Questions.unity";
 
         public const string Materials = Root + "/Art/Materials";
         public const string VolumeProfile = "Assets/Settings/SampleSceneProfile.asset";
@@ -20,7 +21,7 @@ namespace HearMe.EditorTools
         public const string RoundedSprite = Textures + "/HM_Rounded.png";
         public const string GlowSprite = Textures + "/HM_Glow.png";
         // v3: degradado diagonal con viñeta y grano sutil (el nombre cambia para que se regenere).
-        public const string BackgroundSprite = Textures + "/HM_Background_v3.png";
+        public const string BackgroundSprite = Textures + "/HM_Background_v4.png";
         public const string OutlineSprite = Textures + "/HM_RoundedOutline.png";
         public const string ShadowSprite = Textures + "/HM_SoftShadow.png";
         public const string RingSprite = Textures + "/HM_Ring.png";

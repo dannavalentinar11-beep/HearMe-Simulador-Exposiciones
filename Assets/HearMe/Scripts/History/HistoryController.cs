@@ -205,6 +205,32 @@ namespace HearMe.History
                 Section(b, "Para tu próxima práctica", AnalysisController.Bullets(r.analysis.nextPractice));
             }
 
+            if (r.hasQuestions && r.questions != null)
+            {
+                var qa = new StringBuilder();
+                int n = 1;
+                foreach (QuestionAnswer item in r.questions)
+                {
+                    if (item?.question == null)
+                    {
+                        continue;
+                    }
+
+                    qa.Append($"<b>{n++}. {AnalysisController.Escape(item.question.question)}</b>\n");
+                    if (item.evaluated && item.feedback != null)
+                    {
+                        qa.Append($"<color={Muted}>Tu respuesta: {AnalysisController.Escape(item.answer)}</color>\n");
+                        qa.Append($"Relevancia {item.feedback.relevance} · Claridad {item.feedback.clarity} · Coherencia {item.feedback.coherence} · Argumentación {item.feedback.argumentation}\n\n");
+                    }
+                    else
+                    {
+                        qa.Append($"<color={Muted}>Sin responder.</color>\n\n");
+                    }
+                }
+
+                Section(b, "Preguntas del público", qa.ToString().TrimEnd());
+            }
+
             if (r.hasTranscription && r.transcription != null && !string.IsNullOrWhiteSpace(r.transcription.transcript))
             {
                 Section(b, "Transcripción", $"<color={Muted}>{AnalysisController.Escape(r.transcription.transcript)}</color>");

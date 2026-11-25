@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-25 14:27:15Z" end-time="2026-11-25 14:27:39Z" duration="23,5461023">
+  <test-suite type="TestSuite" id="1000" name="HearMe" fullname="HearMe" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-25 14:27:15Z" end-time="2026-11-25 14:27:39Z" duration="23.546102" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1043" name="HearMe.Tests.Editor.dll" fullname="C:/Users/Usuario/HearMe/Library/ScriptAssemblies/HearMe.Tests.Editor.dll" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-25 14:27:15Z" end-time="2026-11-25 14:27:39Z" duration="23.495429" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10516" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1044" name="HearMe" fullname="HearMe" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-25 14:27:15Z" end-time="2026-11-25 14:27:39Z" duration="23.494595" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1045" name="Tests" fullname="HearMe.Tests" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-25 14:27:15Z" end-time="2026-11-25 14:27:39Z" duration="23.493731" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1006" name="DeliveryScreenshots" fullname="HearMe.Tests.DeliveryScreenshots" classname="HearMe.Tests.DeliveryScreenshots" runstate="Explicit" testcasecount="1" result="Passed" start-time="2026-11-25 14:27:15Z" end-time="2026-11-25 14:27:39Z" duration="23.491719" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties>
+              <property name="_SKIPREASON" value="Genera las capturas de entrega; se ejecuta bajo pedido." />
+            </properties>
+            <test-case id="1007" name="CaptureAllScreens" fullname="HearMe.Tests.DeliveryScreenshots.CaptureAllScreens" methodname="CaptureAllScreens" classname="HearMe.Tests.DeliveryScreenshots" runstate="Runnable" seed="1965064157" result="Passed" start-time="2026-11-25 14:27:13Z" end-time="2026-11-25 14:27:39Z" duration="26.002234" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\01_menu_principal.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\02_configuracion.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\03_preparacion.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\04_auditorio_vista_orador.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\05_auditorio_vista_general.png
+[HearMe] Sesión finalizada: 00:08 de exposición, 0 pausa(s).
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\06_aplauso_al_finalizar.png
+[HearMe] Práctica guardada en el historial (20261125-092733-5d9655).
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\07_resultados.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\08_analisis_ia_ejemplo.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\09_correcciones_y_guion_ejemplo.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\10_preguntas_del_publico_ejemplo.png
+[HearMe] Captura guardada: C:\Users\Usuario\HearMe\Evidencias\Entrega\11_historial_ejemplo.png
+Saving results to: C:/Users/Usuario/AppData/LocalLow/HearMe/HearMe\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

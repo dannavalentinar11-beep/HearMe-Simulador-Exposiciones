@@ -30,6 +30,9 @@ namespace HearMe.History
         public ScriptResponse script;
         public string scriptFile;
 
+        public bool hasQuestions;
+        public QuestionAnswer[] questions;
+
         public DateTime Date => result != null && result.startedAtTicks > 0 ? result.StartedAt : new DateTime(savedAtTicks, DateTimeKind.Local);
         public bool HasScore => hasAnalysis && overallScore >= 0;
     }

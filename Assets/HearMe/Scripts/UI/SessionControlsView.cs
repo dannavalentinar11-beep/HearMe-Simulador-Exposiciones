@@ -190,6 +190,7 @@ namespace HearMe.UI
                 case PracticeSessionState.Finished:
                     stateLabel.text = "SESIÓN FINALIZADA";
                     stateLabel.color = HearMePalette.TextMuted;
+                    hud.ShowNotice("Exposición finalizada. El público aplaude (reacción simulada); abriendo tus resultados…");
                     break;
                 default:
                     stateLabel.text = "LISTO PARA INICIAR";

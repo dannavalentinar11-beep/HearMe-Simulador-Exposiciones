@@ -16,38 +16,42 @@ namespace HearMe.EditorTools
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            // Ambiente cálido y algo más luminoso: la sala se lee con claridad sin perder el contraste del escenario.
-            RenderSettings.ambientSkyColor = new Color32(0x8A, 0x80, 0x9A, 0xFF);
-            RenderSettings.ambientEquatorColor = new Color32(0x5E, 0x54, 0x5C, 0xFF);
+            // Ambiente frío azul-violeta (profundidad); la luz cálida se reserva para el escenario.
+            RenderSettings.ambientSkyColor = new Color32(0x6E, 0x6C, 0xA6, 0xFF);
+            RenderSettings.ambientEquatorColor = new Color32(0x4C, 0x47, 0x72, 0xFF);
             RenderSettings.ambientGroundColor = new Color32(0x24, 0x20, 0x26, 0xFF);
             RenderSettings.ambientIntensity = 1.35f;
             RenderSettings.fog = false;
 
             Vector3 lectern = AuditoriumGeometryBuilder.LecternPosition;
             CreateSpot("StageKeyLight", lights, new Vector3(-1f, 7f, 2.5f), lectern + new Vector3(0f, 1.2f, 0.3f),
-                new Color32(0xFF, 0xE2, 0xC4, 0xFF), 12f, 16f, 50f, LightShadows.Soft);
+                new Color32(0xE9, 0xA9, 0x6B, 0xFF), 16f, 16f, 50f, LightShadows.Soft);
 
             // Luz frontal sobre el público (desde el escenario): ilumina las caras vistas desde el atril.
             CreateSpot("AudienceFrontLight", lights, new Vector3(0f, 6.8f, 7.5f), new Vector3(0f, 0.8f, -1.5f),
-                new Color32(0xFF, 0xF4, 0xE6, 0xFF), 24f, 22f, 100f, LightShadows.None);
+                new Color32(0xFF, 0xEC, 0xD8, 0xFF), 24f, 22f, 100f, LightShadows.None);
             CreateSpot("StageFillLight", lights, new Vector3(6f, 6.5f, 2f), new Vector3(0f, 1f, 8f),
                 new Color32(0xC9, 0xD4, 0xFF, 0xFF), 5f, 16f, 70f, LightShadows.None);
             CreateSpot("StageBackLight", lights, new Vector3(0f, 7f, 10.5f), new Vector3(-2f, 0.9f, 6f),
                 new Color32(0x9B, 0x7B, 0xFF, 0xFF), 4f, 12f, 80f, LightShadows.None);
 
-            // Luces de sala cálidas (≈3000 K) bajo las nubes acústicas y bañado de las paredes de madera.
+            // Luces de sala neutras-frías bajo las nubes acústicas: rostros legibles sin quitar protagonismo al escenario.
             for (int i = 0; i < 4; i++)
             {
                 float z = 3f - i * 4f;
-                CreatePoint($"HouseLightL{i}", lights, new Vector3(-4.5f, 6.4f, z), new Color32(0xFF, 0xD8, 0xAE, 0xFF), 9f, 12f);
-                CreatePoint($"HouseLightR{i}", lights, new Vector3(4.5f, 6.4f, z), new Color32(0xFF, 0xD8, 0xAE, 0xFF), 9f, 12f);
+                CreatePoint($"HouseLightL{i}", lights, new Vector3(-4.5f, 6.4f, z), new Color32(0xD4, 0xD6, 0xFF, 0xFF), 9f, 12f);
+                CreatePoint($"HouseLightR{i}", lights, new Vector3(4.5f, 6.4f, z), new Color32(0xD4, 0xD6, 0xFF, 0xFF), 9f, 12f);
             }
 
             for (int side = -1; side <= 1; side += 2)
             {
                 CreateSpot(side < 0 ? "WallWashLeft" : "WallWashRight", lights, new Vector3(side * 7.5f, 6.8f, -1f), new Vector3(side * 10f, 2.5f, -1f),
-                    new Color32(0xFF, 0xC8, 0x90, 0xFF), 14f, 14f, 120f, LightShadows.None);
+                    new Color32(0x7A, 0x6A, 0xFF, 0xFF), 14f, 14f, 120f, LightShadows.None);
             }
+
+            // Baño ámbar del escenario (calidez y protagonismo del orador).
+            CreateSpot("StageAmberWash", lights, new Vector3(0f, 6.6f, 4.5f), new Vector3(0f, 0.9f, 8.2f),
+                new Color32(0xE9, 0xA9, 0x6B, 0xFF), 20f, 14f, 95f, LightShadows.None);
 
             CreatePoint("ScreenGlow", lights, new Vector3(0f, 4f, 9.6f), new Color32(0x4C, 0x7B, 0xFF, 0xFF), 1.5f, 7f);
             CreateVolume(root);

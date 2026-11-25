@@ -32,6 +32,21 @@ namespace HearMe.Practice
             }
         }
 
+        /// <summary>
+        /// El público aplaude al terminar la exposición. Es una reacción programada (no detecta la calidad
+        /// de la exposición): casi todos aplauden, con pequeños desfases para que no parezca sincronizado.
+        /// </summary>
+        public void Applaud()
+        {
+            foreach (AudienceMember member in members)
+            {
+                if (member != null && Random.value < 0.9f)
+                {
+                    member.React("SittingClap");
+                }
+            }
+        }
+
         public int CountDistracted()
         {
             int count = 0;

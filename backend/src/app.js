@@ -5,6 +5,7 @@ import { resolveModel } from './gemini/client.js';
 import { transcribe } from './services/transcription.js';
 import { analyze } from './services/analysis.js';
 import { generateScript } from './services/script.js';
+import { evaluateAnswer, generateQuestions } from './services/questions.js';
 
 /** Crea la aplicación Express (separada del arranque para poder probarla). */
 export function createApp() {
@@ -48,6 +49,23 @@ export function createApp() {
   app.post('/api/script', express.json({ limit: '256kb' }), async (req, res, next) => {
     try {
       res.json(await generateScript(req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Preguntas del público basadas en la exposición y evaluación de cada respuesta.
+  app.post('/api/questions', express.json({ limit: '256kb' }), async (req, res, next) => {
+    try {
+      res.json(await generateQuestions(req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post('/api/answer', express.json({ limit: '256kb' }), async (req, res, next) => {
+    try {
+      res.json(await evaluateAnswer(req.body));
     } catch (error) {
       next(error);
     }

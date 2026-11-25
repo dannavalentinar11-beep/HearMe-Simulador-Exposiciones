@@ -51,6 +51,15 @@ namespace HearMe.Practice
             smoothedLookPoint = DesiredLookPoint();
         }
 
+        public void PlayReaction(string reaction)
+        {
+            if (animator != null && !string.IsNullOrEmpty(reaction) && animator.HasState(0, Animator.StringToHash(reaction)))
+            {
+                state = AudienceState.Attentive;
+                animator.CrossFadeInFixedTime(reaction, 0.3f, 0, Random.value * 0.4f);
+            }
+        }
+
         public void SetState(AudienceState newState, float yaw)
         {
             AudienceState previous = state;

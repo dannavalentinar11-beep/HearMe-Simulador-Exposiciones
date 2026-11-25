@@ -51,6 +51,9 @@ namespace HearMe.EditorTools
         private static Material CloudPanel => HearMeMaterialLibrary.Get("M_CloudPanel", new Color32(0xD8, 0xD8, 0xDE, 0xFF), 0.1f);
         private static Material WarmLight => HearMeMaterialLibrary.GetEmissive("M_WarmLight", Color.white, new Color(1f, 0.85f, 0.65f), 3.5f);
         private static Material AisleLight => HearMeMaterialLibrary.GetEmissive("M_AisleLight", new Color(1f, 0.8f, 0.55f), new Color(1f, 0.75f, 0.45f), 2.5f);
+        // Luz fría (azul-violeta) para paredes y techo; la cálida (ámbar) queda para el escenario.
+        private static Material CoolLight => HearMeMaterialLibrary.GetEmissive("M_CoolLight", Color.white, new Color(0.55f, 0.5f, 1f), 3f);
+        private static Material CeilingCool => HearMeMaterialLibrary.GetEmissive("M_CeilingCool", Color.white, new Color(0.75f, 0.8f, 1f), 2.6f);
         private static Material TurquoiseLed => HearMeMaterialLibrary.GetEmissive("M_LedTurquoise", HearMePalette.Turquoise, HearMePalette.Turquoise, 2.2f);
         private static Material ExitSign => HearMeMaterialLibrary.GetEmissive("M_ExitSign", new Color(0.1f, 0.6f, 0.3f), new Color(0.15f, 0.95f, 0.45f), 2.5f);
 
@@ -83,7 +86,7 @@ namespace HearMe.EditorTools
                 for (int i = 0; i < 5; i++)
                 {
                     float z = -9.5f + i * 4.4f;
-                    HearMePrimitives.Create($"Sconce{label}{i}", PrimitiveType.Cube, hall, new Vector3(x - side * 0.16f, 2.4f, z), new Vector3(0.05f, 0.9f, 0.12f), WarmLight);
+                    HearMePrimitives.Create($"Sconce{label}{i}", PrimitiveType.Cube, hall, new Vector3(x - side * 0.16f, 2.4f, z), new Vector3(0.05f, 0.9f, 0.12f), CoolLight);
                 }
 
                 HearMePrimitives.Create($"ExitSign{label}", PrimitiveType.Cube, hall, new Vector3(x - side * 0.4f, 2.6f, BackZ + 0.08f), new Vector3(0.6f, 0.22f, 0.04f), ExitSign);
@@ -106,7 +109,7 @@ namespace HearMe.EditorTools
                 HearMePrimitives.Create("Panel", PrimitiveType.Cube, cloud, Vector3.zero, new Vector3(13f, 0.08f, 2.6f), CloudPanel);
                 for (int j = -2; j <= 2; j++)
                 {
-                    HearMePrimitives.Create($"Downlight{j}", PrimitiveType.Cylinder, cloud, new Vector3(j * 2.6f, -0.045f, 0f), new Vector3(0.22f, 0.01f, 0.22f), WarmLight);
+                    HearMePrimitives.Create($"Downlight{j}", PrimitiveType.Cylinder, cloud, new Vector3(j * 2.6f, -0.045f, 0f), new Vector3(0.22f, 0.01f, 0.22f), CeilingCool);
                 }
             }
         }

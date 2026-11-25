@@ -12,5 +12,6 @@ namespace HearMe.Core
         public const string Results = "Results";
         public const string Analysis = "Analysis";
         public const string History = "History";
+        public const string Questions = "Questions";
     }
 }

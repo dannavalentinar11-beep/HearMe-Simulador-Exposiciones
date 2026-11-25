@@ -30,6 +30,7 @@ namespace HearMe.Results
         [Header("Acciones")]
         [SerializeField] private Button menuButton;
         [SerializeField] private Button againButton;
+        [SerializeField] private Button historyButton;
 
         private void OnEnable()
         {
@@ -41,6 +42,10 @@ namespace HearMe.Results
 
             menuButton.onClick.AddListener(OnMenu);
             againButton.onClick.AddListener(OnAgain);
+            if (historyButton != null)
+            {
+                historyButton.onClick.AddListener(OnHistory);
+            }
         }
 
         private void OnDisable()
@@ -52,6 +57,10 @@ namespace HearMe.Results
 
             menuButton.onClick.RemoveListener(OnMenu);
             againButton.onClick.RemoveListener(OnAgain);
+            if (historyButton != null)
+            {
+                historyButton.onClick.RemoveListener(OnHistory);
+            }
         }
 
         private void Start()
@@ -130,6 +139,11 @@ namespace HearMe.Results
         private void OnMenu()
         {
             SceneLoader.Load(SceneNames.MainMenu);
+        }
+
+        private void OnHistory()
+        {
+            SceneLoader.Load(SceneNames.History);
         }
 
         private void OnAgain()

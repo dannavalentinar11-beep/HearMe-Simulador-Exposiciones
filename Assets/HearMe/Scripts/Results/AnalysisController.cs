@@ -26,6 +26,7 @@ namespace HearMe.Results
         [SerializeField] private TMP_Text statusLabel;
         [SerializeField] private Button retryButton;
         [SerializeField] private Button backButton;
+        [SerializeField] private Button questionsButton;
         [SerializeField] private GameObject scrollRoot;
 
         [Header("Evaluación")]
@@ -66,6 +67,10 @@ namespace HearMe.Results
 
             retryButton.onClick.AddListener(OnRetry);
             backButton.onClick.AddListener(OnBack);
+            if (questionsButton != null)
+            {
+                questionsButton.onClick.AddListener(OnQuestions);
+            }
             if (scriptGenerateButton != null)
             {
                 scriptGenerateButton.onClick.AddListener(OnGenerateScript);
@@ -83,6 +88,10 @@ namespace HearMe.Results
 
             retryButton.onClick.RemoveListener(OnRetry);
             backButton.onClick.RemoveListener(OnBack);
+            if (questionsButton != null)
+            {
+                questionsButton.onClick.RemoveListener(OnQuestions);
+            }
             if (scriptGenerateButton != null)
             {
                 scriptGenerateButton.onClick.RemoveListener(OnGenerateScript);
@@ -96,6 +105,10 @@ namespace HearMe.Results
             PracticeResult result = PracticeSessionStore.LastResult;
             topicLabel.text = result != null && !string.IsNullOrEmpty(result.topic) ? result.topic : "Sin práctica registrada";
             retryButton.gameObject.SetActive(false);
+            if (questionsButton != null)
+            {
+                questionsButton.gameObject.SetActive(PracticeSessionStore.LastTranscription != null && PracticeSessionStore.LastTranscription.speechDetected);
+            }
 
             if (PracticeSessionStore.LastAnalysis != null && result != null)
             {
@@ -492,6 +505,11 @@ namespace HearMe.Results
 
         /// <summary>Evita que el texto del modelo se interprete como etiquetas de formato.</summary>
         internal static string Escape(string text) => string.IsNullOrEmpty(text) ? string.Empty : text.Replace("<", "‹").Replace(">", "›");
+
+        private void OnQuestions()
+        {
+            SceneLoader.Load(SceneNames.Questions);
+        }
 
         private void OnBack()
         {

@@ -40,12 +40,13 @@ namespace HearMe.EditorTools
         // El menú va al final: su fondo es un renderizado del auditorio ya regenerado.
         private static readonly SceneBuilder[] Builders =
         {
-            new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 5, "Paleta 2.0, duración de 1 min y «Presentación libre».", PracticeSetupSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 17, "Micrófono: consentimiento, prueba de nivel, indicador de grabación.", AuditoriumSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.ResultsScene, 8, "Transcripción con Gemini, métricas y acceso al análisis con IA.", ResultsSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AnalysisScene, 5, "Análisis con IA y guion mejorado descargable.", AnalysisSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.HistoryScene, 4, "Historial de prácticas con audio, análisis y evolución.", HistorySceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 10, "Paleta HearMe 2.0; sesión en segundo plano; conexión con el servidor local.", MainMenuSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 6, "Paleta cinematográfica.", PracticeSetupSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 19, "Iluminación mixta ámbar/azul-violeta y aplauso al finalizar.", AuditoriumSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.ResultsScene, 9, "Paleta cinematográfica y acceso al historial.", ResultsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AnalysisScene, 6, "Acceso a las preguntas del público.", AnalysisSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.HistoryScene, 5, "Preguntas y respuestas en el detalle.", HistorySceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.QuestionsScene, 1, "Preguntas del público con IA y evaluación de respuestas.", QuestionsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.MainMenuScene, 13, "Paleta cinematográfica; fondo con la nueva iluminación.", MainMenuSceneBuilder.BuildWithoutPrompt),
         };
 
         /// <summary>

@@ -85,9 +85,11 @@ namespace HearMe.EditorTools
             HearMeUIFactory.CreateText("Subtitle", header, "Analicemos cómo lo hiciste.", 24f, HearMePalette.TextMuted);
 
             RectTransform actions = HearMeUIFactory.CreateRect("Actions", content);
-            HearMeUIFactory.Place(actions, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -90f), new Vector2(720f, 76f));
+            HearMeUIFactory.Place(actions, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -90f), new Vector2(1000f, 76f));
             HorizontalLayoutGroup layout = HearMeUIFactory.AddHorizontalLayout(actions.gameObject, 16f, TextAnchor.MiddleRight);
             layout.childForceExpandWidth = false;
+            Button history = HearMeUIFactory.CreateButton("HistoryButton", actions, HearMeIcons.Label(HearMeIcons.History, "Historial"), HearMeButtonStyle.Ghost, 76f);
+            HearMeUIFactory.SetLayoutSize(history.gameObject, preferredWidth: 240f, preferredHeight: 76f, flexibleWidth: 0f);
             Button again = HearMeUIFactory.CreateButton("AgainButton", actions, HearMeIcons.Label(HearMeIcons.Refresh, "Practicar de nuevo"), HearMeButtonStyle.Secondary, 76f);
             HearMeUIFactory.SetLayoutSize(again.gameObject, preferredWidth: 340f, preferredHeight: 76f, flexibleWidth: 0f);
             Button menu = HearMeUIFactory.CreateButton("MenuButton", actions, HearMeIcons.Label(HearMeIcons.Back, "Volver al menú"), HearMeButtonStyle.Primary, 76f);
@@ -95,6 +97,7 @@ namespace HearMe.EditorTools
 
             HearMeSceneUtility.Wire(controller, "againButton", again);
             HearMeSceneUtility.Wire(controller, "menuButton", menu);
+            HearMeSceneUtility.Wire(controller, "historyButton", history);
             HearMeUIFactory.SelectFirst(menu.gameObject);
         }
 

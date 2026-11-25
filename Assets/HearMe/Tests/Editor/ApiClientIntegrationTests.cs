@@ -37,8 +37,7 @@ namespace HearMe.Tests
                 Assert.Ignore("Servidor de HearMe no disponible: " + health.ErrorMessage);
             }
 
-            Assert.That(health.Data.geminiConfigured, Is.True);
-            if (health.Data.model != "gemini-simulado-pruebas")
+            if (!health.Data.geminiConfigured || health.Data.model != "gemini-simulado-pruebas")
             {
                 Assert.Ignore("Esta prueba solo corre contra el servidor con Gemini simulado (no consume la cuota real).");
             }

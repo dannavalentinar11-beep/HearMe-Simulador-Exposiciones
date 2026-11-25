@@ -69,6 +69,23 @@ namespace HearMe.AI
             return await SendAsync<ScriptResponse>(request);
         }
 
+        public static Awaitable<ApiResult<QuestionsResponse>> QuestionsAsync(QuestionsRequest body) => PostJsonAsync<QuestionsResponse>("/api/questions", body);
+
+        public static Awaitable<ApiResult<AnswerFeedback>> AnswerAsync(AnswerRequest body) => PostJsonAsync<AnswerFeedback>("/api/answer", body);
+
+        private static async Awaitable<ApiResult<T>> PostJsonAsync<T>(string path, object payload) where T : class
+        {
+            byte[] body = Encoding.UTF8.GetBytes(JsonUtility.ToJson(payload));
+            using var request = new UnityWebRequest($"{BaseUrl}{path}", UnityWebRequest.kHttpVerbPOST)
+            {
+                uploadHandler = new UploadHandlerRaw(body) { contentType = "application/json" },
+                downloadHandler = new DownloadHandlerBuffer(),
+                timeout = 180,
+            };
+            request.SetRequestHeader("Content-Type", "application/json");
+            return await SendAsync<T>(request);
+        }
+
         private static async Awaitable<ApiResult<T>> SendAsync<T>(UnityWebRequest request) where T : class
         {
             try

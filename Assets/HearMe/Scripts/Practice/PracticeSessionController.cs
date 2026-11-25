@@ -13,6 +13,12 @@ namespace HearMe.Practice
         /// <summary>Segundos antes del objetivo en los que se avisa al estudiante.</summary>
         public const double WarningBeforeTargetSeconds = 30.0;
 
+        [Tooltip("Público que aplaude al finalizar (opcional).")]
+        [SerializeField] private AudienceController audience;
+
+        [Tooltip("Segundos de aplauso antes de abrir los resultados.")]
+        [SerializeField, Min(0f)] private float applauseSeconds = 2.2f;
+
         private readonly PracticeTimer timer = new PracticeTimer();
         private DateTime startedAt;
         private bool warningRaised;
@@ -134,6 +140,25 @@ namespace HearMe.Practice
             SetState(PracticeSessionState.Finished);
             Debug.Log($"[HearMe] Sesión finalizada: {PracticeFormat.Duration(result.durationSeconds)} de exposición, {result.pauseCount} pausa(s).");
 
+            if (audience != null && applauseSeconds > 0f)
+            {
+                audience.Applaud();
+                StartCoroutine(OpenResultsAfter(applauseSeconds));
+            }
+            else
+            {
+                OpenResults();
+            }
+        }
+
+        private System.Collections.IEnumerator OpenResultsAfter(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            OpenResults();
+        }
+
+        private static void OpenResults()
+        {
             if (!SceneLoader.Load(SceneNames.Results))
             {
                 Debug.LogWarning("[HearMe] La escena de resultados no está en el build.");

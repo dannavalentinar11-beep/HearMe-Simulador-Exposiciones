@@ -23,5 +23,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/HearMe/Scenes/History.unity
     guid: 18436ab7836a5804ca9165ebfed4ddec
+  - enabled: 1
+    path: Assets/HearMe/Scenes/Questions.unity
+    guid: 963630b9c059ea24897b6227333cb70e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

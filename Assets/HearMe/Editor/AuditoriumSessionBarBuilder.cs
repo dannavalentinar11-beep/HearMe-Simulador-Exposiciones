@@ -16,6 +16,7 @@ namespace HearMe.EditorTools
         public static SessionControlsView Build(Transform canvasRoot, AuditoriumHUDController hud)
         {
             var session = new GameObject("PracticeSession").AddComponent<PracticeSessionController>();
+            HearMeSceneUtility.Wire(session, "audience", Object.FindAnyObjectByType<AudienceController>());
 
             // Micrófono: captura y puente con la sesión.
             var voice = new GameObject("VoiceRecording");

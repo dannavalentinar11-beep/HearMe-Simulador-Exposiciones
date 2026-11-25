@@ -28,6 +28,11 @@ namespace HearMe.Practice
             attentionNoise = new Vector3(Random.Range(-0.4f, 0.4f), Random.Range(-0.2f, 0.2f), 0f);
         }
 
+        public void PlayReaction(string reaction)
+        {
+            // Las figuras provisionales no tienen animaciones de reacción.
+        }
+
         public void SetState(AudienceState newState, float yaw)
         {
             state = newState;

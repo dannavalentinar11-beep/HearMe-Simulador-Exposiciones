@@ -22,8 +22,8 @@ namespace HearMe.EditorTools
 
         private static readonly Vector3 SpeakerEye = AuditoriumGeometryBuilder.LecternPosition + new Vector3(0f, 1.62f, 0.75f);
         private static readonly Vector3 SpeakerLookAt = new Vector3(0f, 2.0f, -1.5f);
-        private static readonly Vector3 HallEye = new Vector3(7.5f, 4.2f, -10.5f);
-        private static readonly Vector3 HallLookAt = new Vector3(-1.5f, 2.2f, 6.5f);
+        private static readonly Vector3 HallEye = new Vector3(9f, 5.6f, -1.5f); // Costado alto: escenario, atril y rostros del público a la vez.
+        private static readonly Vector3 HallLookAt = new Vector3(-2.5f, 1.4f, 5f);
 
         [MenuItem("HearMe/Construir escena/3. Auditorio 3D", priority = 3)]
         private static void BuildFromMenu()
