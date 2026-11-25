@@ -48,7 +48,7 @@ namespace HearMe.UI
         /// <summary>Ícono + texto alineados (el ícono un poco más grande y centrado en la línea).</summary>
         public static string Label(string icon, string text)
         {
-            return string.IsNullOrEmpty(icon) ? text : $"<size=120%><voffset=-0.18em>{icon}</voffset></size>  {text}";
+            return string.IsNullOrEmpty(icon) ? text : $"<font=\"HearMeIcons\"><size=120%><voffset=-0.18em>{icon}</voffset></size></font>  {text}";
         }
     }
 }

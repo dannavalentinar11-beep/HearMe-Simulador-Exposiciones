@@ -21,7 +21,8 @@ namespace HearMe.EditorTools
         public static TMP_FontAsset Body => GetBody();
         public static TMP_FontAsset BodyMedium => Get("Inter-Medium");
         public static TMP_FontAsset BodySemi => Get("Inter-SemiBold");
-        public static TMP_FontAsset Icons => Get("MaterialIconsRound-Regular", ".otf");
+        // En Resources con nombre fijo: el texto lo pide con <font="HearMeIcons"> (Inter usa algunos de los mismos códigos privados).
+        public static TMP_FontAsset Icons => Get("MaterialIconsRound-Regular", ".otf", "Assets/HearMe/Art/Fonts/Resources/Fonts & Materials/HearMeIcons.asset");
 
         private static TMP_FontAsset GetBody()
         {
@@ -67,9 +68,10 @@ namespace HearMe.EditorTools
             return body;
         }
 
-        private static TMP_FontAsset Get(string name, string extension = ".ttf")
+        private static TMP_FontAsset Get(string name, string extension = ".ttf", string customPath = null)
         {
-            string assetPath = $"{Folder}/{name} SDF.asset";
+            // v2: atlas único de 2048 (el nombre cambia para que se regenere).
+            string assetPath = customPath ?? $"{Folder}/{name} SDF v2.asset";
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
             if (existing != null)
             {
@@ -83,8 +85,11 @@ namespace HearMe.EditorTools
                 return TMP_Settings.defaultFontAsset;
             }
 
-            TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
-            asset.name = $"{name} SDF";
+            // Un solo atlas grande (2048, ~500 caracteres): las texturas extra de un atlas múltiple no se guardan
+            // dentro del recurso y los caracteres añadidos después se veían dañados (íconos de pausa/bandera).
+            TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(font, 72, 8, GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, false);
+            asset.name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(assetPath));
             AssetDatabase.CreateAsset(asset, assetPath);
             asset.material.name = $"{name} SDF Material";
             AssetDatabase.AddObjectToAsset(asset.material, asset);

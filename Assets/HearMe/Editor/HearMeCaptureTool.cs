@@ -102,11 +102,28 @@ namespace HearMe.EditorTools
         /// </summary>
         internal static void Capture(string relativePath)
         {
+            var texture = new Texture2D(1600, 900, TextureFormat.RGB24, false);
+            if (RenderFrame(texture))
+            {
+                string fullPath = Path.GetFullPath(relativePath);
+                File.WriteAllBytes(fullPath, texture.EncodeToPNG());
+                Debug.Log($"[HearMe] Captura guardada: {fullPath}");
+            }
+
+            Object.DestroyImmediate(texture);
+        }
+
+        /// <summary>
+        /// Renderiza la cámara principal con toda la interfaz dentro de <paramref name="target"/> (mismo tamaño).
+        /// Lo usan las capturas y el grabador de video del recorrido.
+        /// </summary>
+        internal static bool RenderFrame(Texture2D target)
+        {
             Camera camera = Camera.main;
             if (camera == null)
             {
                 Debug.LogWarning("[HearMe] Captura: no hay cámara principal.");
-                return;
+                return false;
             }
 
             var overlays = new System.Collections.Generic.List<Canvas>();
@@ -126,7 +143,8 @@ namespace HearMe.EditorTools
             camera.cullingMask = ~0; // Incluye los lienzos (la cámara de las pantallas 2D no dibuja ninguna capa).
             try
             {
-                RenderToFile(camera, relativePath);
+                RenderInto(camera, target);
+                return true;
             }
             finally
             {
@@ -138,10 +156,9 @@ namespace HearMe.EditorTools
             }
         }
 
-        private static void RenderToFile(Camera camera, string relativePath)
+        private static void RenderInto(Camera camera, Texture2D texture)
         {
-
-            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
+            var rt = RenderTexture.GetTemporary(texture.width, texture.height, 24, RenderTextureFormat.ARGB32);
             var request = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = rt };
             if (UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(camera, request))
             {
@@ -157,17 +174,10 @@ namespace HearMe.EditorTools
 
             RenderTexture active = RenderTexture.active;
             RenderTexture.active = rt;
-            var texture = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
             texture.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
             texture.Apply();
             RenderTexture.active = active;
-
-            string fullPath = Path.GetFullPath(relativePath);
-            File.WriteAllBytes(fullPath, texture.EncodeToPNG());
-            Object.DestroyImmediate(texture);
-            rt.Release();
-            Object.DestroyImmediate(rt);
-            Debug.Log($"[HearMe] Captura guardada: {fullPath}");
+            RenderTexture.ReleaseTemporary(rt);
         }
 
         private static void Next(int step, float delaySeconds)

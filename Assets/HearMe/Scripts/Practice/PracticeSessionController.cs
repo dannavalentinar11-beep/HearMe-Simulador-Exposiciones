@@ -33,7 +33,9 @@ namespace HearMe.Practice
         public bool IsOvertime => State != PracticeSessionState.Ready && RemainingSeconds < 0;
         public int PauseCount => timer.PauseCount;
 
-        private static double Now => Time.realtimeSinceStartupAsDouble;
+        // Tiempo real. Si se graba un video a cuadros fijos (Time.captureDeltaTime), se usa el reloj de juego
+        // para que el temporizador del video coincida con lo que se ve.
+        private static double Now => Time.captureDeltaTime > 0f ? Time.unscaledTimeAsDouble : Time.realtimeSinceStartupAsDouble;
 
         private void Update()
         {
