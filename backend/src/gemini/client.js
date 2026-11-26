@@ -1,7 +1,7 @@
 import { config, isGeminiConfigured } from '../config.js';
 import { HearMeError, fromGeminiStatus, notConfigured } from '../errors.js';
 
-const REQUEST_TIMEOUT_MS = 180_000;
+const REQUEST_TIMEOUT_MS = 90_000; // Por intento: si un modelo está saturado se pasa antes al respaldo.
 let cachedChain = null;
 
 function headers(extra = {}) {

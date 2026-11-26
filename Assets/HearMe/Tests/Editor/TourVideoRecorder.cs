@@ -112,13 +112,30 @@ namespace HearMe.Tests
                 }
 
                 Find<Button>("ViewButton").onClick.Invoke();
-                SetCaption("Vista general de la sala");
-                yield return Record(3f);
+                SetCaption("Cámara 2 · Vista general: escenario, atril y público");
+                yield return Record(3.5f);
 
-                // 5. Resultados.
+                Find<Button>("ViewButton").onClick.Invoke();
+                SetCaption("Cámara 1 · Vista del orador (el temporizador no se reinicia)");
+                yield return Record(2.5f);
+
+                Find<Button>("PauseButton").onClick.Invoke();
+                SetCaption("Pausar: el temporizador y el micrófono se detienen");
+                yield return Record(2.5f);
+                Find<Button>("PauseButton").onClick.Invoke();
+                SetCaption("Continuar: la exposición sigue donde quedó");
+                yield return Record(2f);
+
+                // 5. Finalizar: aplauso (reacción programada) y resultados.
                 Find<Button>("FinishButton").onClick.Invoke();
+                SetCaption("Finalizar: el público aplaude (reacción simulada, no evalúa)");
+                for (int i = 0; i < Fps * 6 && SceneManager.GetActiveScene().name != "Results"; i++)
+                {
+                    yield return Record(1f / Fps, 1);
+                }
+
                 yield return WaitScene("Results");
-                SetCaption("4 · Resultados: tiempo real, pausas y voz");
+                SetCaption("4 · Resultados: tiempo real, pausas y voz medida");
                 yield return Record(2.5f);
 
                 // 6. Análisis con IA (ejemplo).
@@ -132,9 +149,33 @@ namespace HearMe.Tests
                     yield return Record(1f / Fps, 1);
                 }
 
-                // 7. Historial.
+                // 7. Preguntas del público (ejemplo).
+                PracticeSessionStore.LastQuestions = new[]
+                {
+                    new QuestionAnswer
+                    {
+                        question = new AudienceQuestion { question = "¿Qué indicadores usarías para saber qué anuncio funciona mejor?", focus = "evidencia", level = "intermedia", basedOn = "medir los resultados de cada campaña" },
+                        answer = "Revisaría las ventas que genera cada anuncio y cuántas personas hacen clic.",
+                        evaluated = true,
+                        feedback = new AnswerFeedback
+                        {
+                            relevance = 88, clarity = 82, coherence = 80, argumentation = 64,
+                            summary = "Ejemplo: responde con dos indicadores, pero no explica cómo compararlos.",
+                            correct = new[] { "Relaciona el anuncio con las ventas." }, incomplete = new[] { "No menciona el costo de cada venta." },
+                            conceptualErrors = new string[0], recommendations = new[] { "Agrega el costo por adquisición." },
+                            improvedAnswer = "Compararía las ventas, la tasa de clics y el costo por venta de cada anuncio [agrega un dato].",
+                        },
+                    },
+                    new QuestionAnswer { question = new AudienceQuestion { question = "¿Qué riesgos tiene depender solo de las redes sociales?", focus = "vacío conceptual", level = "avanzada", basedOn = "vender por redes sociales" } },
+                    new QuestionAnswer { question = new AudienceQuestion { question = "¿Cómo mejora la confianza conversar con los clientes?", focus = "comprensión", level = "básica", basedOn = "conversar con sus clientes" } },
+                };
+                yield return Load(SceneNames("Questions"));
+                SetCaption("6 · Preguntas del público con IA y evaluación de respuestas (ejemplo)");
+                yield return Record(4f);
+
+                // 8. Historial.
                 yield return Load(SceneNames("History"));
-                SetCaption("6 · Historial: tus prácticas, tu audio y tu evolución (ejemplo)");
+                SetCaption("7 · Historial: tus prácticas, tu audio y tu evolución (ejemplo)");
                 yield return Record(2.6f);
 
                 Debug.Log($"[HearMe] Video del recorrido: {frames} cuadros ({frames / (float)Fps:0.0} s) → {Path.GetFullPath(Output)}");
