@@ -31,3 +31,21 @@ backend/tmp/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Entorno local y archivos generados
+.vscode/
+.vs/
+.idea/
+*.slnx
+TestResults*.xml
+/Evidencias/Pruebas/recorrido/
+*.tmp
+
+# Credenciales: nunca subir claves (solo se versiona .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/BuildWebGitHub/
+.claude/

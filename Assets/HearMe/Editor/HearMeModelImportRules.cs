@@ -16,6 +16,9 @@ namespace HearMe.EditorTools
         private const string CharactersFolder = AudienceFolder + "Characters/";
         private const string AnimationsFolder = AudienceFolder + "Animations/";
 
+        /// <summary>Subir este número vuelve a importar los modelos con las reglas actuales.</summary>
+        public override uint GetVersion() => 2;
+
         private bool IsCharacter => assetPath.StartsWith(CharactersFolder);
         private bool IsAnimation => assetPath.StartsWith(AnimationsFolder);
 
@@ -44,6 +47,10 @@ namespace HearMe.EditorTools
                 importer.importAnimation = false;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
                 importer.isReadable = false;
+                // Las expresiones faciales (blend shapes) no se usan; en WebGL cada una de las 41 personas
+                // duplicaba esos datos en memoria y agotaba el límite del navegador.
+                importer.importBlendShapes = false;
+                importer.meshCompression = ModelImporterMeshCompression.Medium;
             }
         }
 

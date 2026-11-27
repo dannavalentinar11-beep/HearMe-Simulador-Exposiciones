@@ -1,7 +1,0 @@
-﻿<Solution>
-  <Project Path="HearMe.Runtime.csproj" />
-  <Project Path="HearMe.Editor.csproj" />
-  <Project Path="HearMe.Tests.Editor.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
-</Solution>

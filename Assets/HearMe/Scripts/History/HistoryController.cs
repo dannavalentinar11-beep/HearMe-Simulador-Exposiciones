@@ -147,7 +147,10 @@ namespace HearMe.History
             IEnumerable<PracticeRecord> recent = scored.Skip(System.Math.Max(0, scored.Count - 8));
             int delta = scored[scored.Count - 1].overallScore - scored[0].overallScore;
             string trend = delta > 0 ? $"<color={Turquoise}>+{delta}</color>" : delta.ToString();
-            return $"Evolución de tu puntuación: {string.Join("  →  ", recent.Select(r => r.overallScore))}   ({trend} desde tu primera práctica analizada, {scored.Count} prácticas)";
+            string demo = scored.Any(r => r.id != null && r.id.StartsWith("ejemplo-"))
+                ? "  <color=#E9A96B>· incluye prácticas de ejemplo (demostración)</color>"
+                : string.Empty;
+            return $"Evolución de tu puntuación: {string.Join("  →  ", recent.Select(r => r.overallScore))}   ({trend} desde tu primera práctica analizada, {scored.Count} prácticas){demo}";
         }
 
         private void Select(PracticeRecord record)

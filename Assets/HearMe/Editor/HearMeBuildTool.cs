@@ -70,6 +70,8 @@ namespace HearMe.EditorTools
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
             PlayerSettings.WebGL.nameFilesAsHashes = false;
+            // El auditorio (41 personas animadas) necesita más de 2 GB en algunos navegadores; 4 GB es el máximo de WebAssembly.
+            PlayerSettings.WebGL.maximumMemorySize = 4096;
 
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             Debug.Log($"[HearMe] Compilando versión web con {scenes.Length} escenas.");

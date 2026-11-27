@@ -88,6 +88,16 @@ namespace HearMe.Results
                 voiceLabel.text = PracticeFormat.VoiceSummary(result);
             }
 
+            if (PracticeSessionStore.IsDemo)
+            {
+                // Datos de demostración: se rotulan para no confundirlos con una práctica real.
+                statusLabel.text = DemoExample.Notice;
+                if (voiceLabel != null)
+                {
+                    voiceLabel.text = "Ejemplo: " + voiceLabel.text;
+                }
+            }
+
             SaveToHistory(result);
         }
 

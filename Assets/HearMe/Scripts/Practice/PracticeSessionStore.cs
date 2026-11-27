@@ -26,7 +26,11 @@ namespace HearMe.Practice
             LastAnalysis = null;
             CurrentRecordId = null;
             LastQuestions = null;
+            IsDemo = false;
         }
+
+        /// <summary>True cuando la sesión actual muestra datos de DEMOSTRACIÓN (no generados por Gemini ni por la voz del estudiante).</summary>
+        public static bool IsDemo { get; set; }
 
         /// <summary>Audio de la última sesión (solo en memoria; se descarta al cerrar HearMe o al practicar de nuevo).</summary>
         public static HearMe.Audio.VoiceRecording LastRecording { get; private set; }
@@ -89,6 +93,7 @@ namespace HearMe.Practice
             LastTranscription = null;
             LastAnalysis = null;
             LastQuestions = null;
+            IsDemo = false;
         }
 
         public static void SetConfig(PracticeConfig config)

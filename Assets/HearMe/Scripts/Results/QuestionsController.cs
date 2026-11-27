@@ -78,6 +78,11 @@ namespace HearMe.Results
             PracticeResult result = PracticeSessionStore.LastResult;
             topicLabel.text = result != null && !string.IsNullOrEmpty(result.topic) ? result.topic : "Sin práctica registrada";
 
+            if (PracticeSessionStore.IsDemo)
+            {
+                topicLabel.text = DemoExample.Notice + "  ·  " + topicLabel.text;
+            }
+
             if (PracticeSessionStore.LastQuestions != null)
             {
                 Show(PracticeSessionStore.LastQuestions);

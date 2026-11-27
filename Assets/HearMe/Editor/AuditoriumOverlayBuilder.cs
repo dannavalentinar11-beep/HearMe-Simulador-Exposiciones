@@ -161,6 +161,8 @@ namespace HearMe.EditorTools
             TextMeshProUGUI value = HearMeUIFactory.CreateText("Value", row, "—", 28f, HearMePalette.TextPrimary);
             value.overflowMode = TextOverflowModes.Ellipsis;
             value.maxVisibleLines = maxLines;
+            // Altura mínima explícita: con Ellipsis, el layout podía dejar la fila en 0 y ocultar el valor.
+            HearMeUIFactory.SetLayoutSize(value.gameObject, flexibleWidth: 1f).minHeight = 36f * maxLines;
             return value;
         }
 

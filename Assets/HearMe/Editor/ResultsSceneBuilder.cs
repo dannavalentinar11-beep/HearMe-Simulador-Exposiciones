@@ -170,6 +170,10 @@ namespace HearMe.EditorTools
             analysis.GetComponentInChildren<TextMeshProUGUI>().fontSize = 24f;
             HearMeUIFactory.SetLayoutSize(analysis.gameObject, preferredWidth: 300f, preferredHeight: 64f, flexibleWidth: 0f);
             analysis.transform.SetSiblingIndex(1); // Después de «Transcribir», antes de «Ver transcripción».
+            // Fila propia debajo de los botones de IA: en pantallas angostas no cabe junto a «Transcribir».
+            Button demo = HearMeUIFactory.CreateButton("DemoButton", card.transform, HearMeIcons.Label(HearMeIcons.Insights, "Ver un ejemplo (demostración, sin IA)"), HearMeButtonStyle.Secondary, 56f);
+            demo.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
+            HearMeUIFactory.SetLayoutSize(demo.gameObject, preferredHeight: 56f, flexibleWidth: 1f);
 
             // Consentimiento antes de enviar el audio.
             UIPanel consent = HearMeUIFactory.CreateModal("AiConsentModal", canvasRoot, "Enviar tu audio a Gemini", new Vector2(1100f, 640f), out RectTransform consentBody);
@@ -201,6 +205,7 @@ namespace HearMe.EditorTools
             HearMeSceneUtility.Wire(controller, "transcribeButtonLabel", transcribe.GetComponentInChildren<TextMeshProUGUI>());
             HearMeSceneUtility.Wire(controller, "transcriptButton", viewTranscript);
             HearMeSceneUtility.Wire(controller, "analysisButton", analysis);
+            HearMeSceneUtility.Wire(controller, "demoButton", demo);
             HearMeSceneUtility.Wire(controller, "consentPanel", consent);
             HearMeSceneUtility.Wire(controller, "consentText", consentText);
             HearMeSceneUtility.Wire(controller, "consentAcceptButton", accept);

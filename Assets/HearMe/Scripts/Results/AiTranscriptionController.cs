@@ -22,6 +22,7 @@ namespace HearMe.Results
         [SerializeField] private TMP_Text transcribeButtonLabel;
         [SerializeField] private Button transcriptButton;
         [SerializeField] private Button analysisButton;
+        [SerializeField] private Button demoButton; // Opcional: abre datos de DEMOSTRACIÓN rotulados.
 
         [Header("Consentimiento")]
         [SerializeField] private UIPanel consentPanel;
@@ -47,6 +48,10 @@ namespace HearMe.Results
             transcribeButton.onClick.AddListener(OnTranscribeClicked);
             transcriptButton.onClick.AddListener(transcriptPanel.Show);
             analysisButton.onClick.AddListener(OpenAnalysis);
+            if (demoButton != null)
+            {
+                demoButton.onClick.AddListener(OpenDemo);
+            }
             consentAcceptButton.onClick.AddListener(OnConsentAccepted);
             consentCancelButton.onClick.AddListener(consentPanel.Hide);
             transcriptCloseButton.onClick.AddListener(transcriptPanel.Hide);
@@ -62,6 +67,10 @@ namespace HearMe.Results
             transcribeButton.onClick.RemoveListener(OnTranscribeClicked);
             transcriptButton.onClick.RemoveListener(transcriptPanel.Show);
             analysisButton.onClick.RemoveListener(OpenAnalysis);
+            if (demoButton != null)
+            {
+                demoButton.onClick.RemoveListener(OpenDemo);
+            }
             consentAcceptButton.onClick.RemoveListener(OnConsentAccepted);
             consentCancelButton.onClick.RemoveListener(consentPanel.Hide);
             transcriptCloseButton.onClick.RemoveListener(transcriptPanel.Hide);
@@ -73,6 +82,7 @@ namespace HearMe.Results
             transcriptButton.gameObject.SetActive(false);
             analysisButton.gameObject.SetActive(false);
             metricsLabel.text = string.Empty;
+            ShowDemoButton(false);
 
             PracticeResult result = PracticeSessionStore.LastResult;
             if (PracticeSessionStore.LastTranscription != null && result != null)
@@ -88,6 +98,7 @@ namespace HearMe.Results
                         ? "Completa una práctica para analizar tu voz."
                         : "No disponible: esta práctica no tiene grabación de voz. Activa «Grabar mi voz» en la preparación de tu próxima práctica.",
                     HearMePalette.TextMuted);
+                ShowDemoButton(true);
                 return;
             }
 
@@ -107,6 +118,7 @@ namespace HearMe.Results
             if (!health.Success)
             {
                 SetStatus($"Análisis con IA no disponible. {health.ErrorMessage}", HearMePalette.Warning);
+                ShowDemoButton(true);
                 SetButton(true, "Volver a comprobar");
                 return;
             }
@@ -114,6 +126,7 @@ namespace HearMe.Results
             if (!health.Data.geminiConfigured)
             {
                 SetStatus($"Análisis con IA no disponible: {health.Data.message} Consulta backend/README.md.", HearMePalette.Warning);
+                ShowDemoButton(true);
                 SetButton(true, "Volver a comprobar");
                 return;
             }
@@ -200,8 +213,15 @@ namespace HearMe.Results
                 : "Silencios: no disponibles.";
             metricsLabel.text = $"Palabras: {metrics.Words}.\n{SpeechMetrics.DescribePace(metrics.WordsPerMinute)}\n" +
                                 $"{SpeechMetrics.DescribeFillers(metrics)}\n{silences}";
-            SetStatus($"Transcripción lista con Gemini ({model}). Guardada en tu historial. " +
-                      "Ritmo y muletillas se calculan en tu equipo con reglas sobre el texto (aproximado).", HearMePalette.TextMuted);
+            if (PracticeSessionStore.IsDemo)
+            {
+                SetStatus("DEMOSTRACIÓN: transcripción de ejemplo. No es tu voz ni la generó Gemini; sirve para conocer las pantallas de análisis, preguntas e historial.", HearMePalette.Warning);
+            }
+            else
+            {
+                SetStatus($"Transcripción lista con Gemini ({model}). Guardada en tu historial. " +
+                          "Ritmo y muletillas se calculan en tu equipo con reglas sobre el texto (aproximado).", HearMePalette.TextMuted);
+            }
             transcriptText.text = transcription.transcript;
             transcriptButton.gameObject.SetActive(true);
             analysisButton.gameObject.SetActive(true);
@@ -210,6 +230,21 @@ namespace HearMe.Results
         private void OpenAnalysis()
         {
             HearMe.Core.SceneLoader.Load(HearMe.Core.SceneNames.Analysis);
+        }
+
+        /// <summary>Carga datos de DEMOSTRACIÓN rotulados (no generados por Gemini) y abre el análisis.</summary>
+        private void OpenDemo()
+        {
+            DemoExample.Load();
+            HearMe.Core.SceneLoader.Load(HearMe.Core.SceneNames.Analysis);
+        }
+
+        private void ShowDemoButton(bool visible)
+        {
+            if (demoButton != null)
+            {
+                demoButton.gameObject.SetActive(visible);
+            }
         }
 
         private void SetStatus(string message, Color color)

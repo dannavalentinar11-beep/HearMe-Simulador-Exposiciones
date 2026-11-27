@@ -41,8 +41,8 @@ namespace HearMe.EditorTools
         private static readonly SceneBuilder[] Builders =
         {
             new SceneBuilder(HearMeEditorPaths.PracticeSetupScene, 6, "Paleta cinematográfica.", PracticeSetupSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 19, "Iluminación mixta ámbar/azul-violeta y aplauso al finalizar.", AuditoriumSceneBuilder.BuildWithoutPrompt),
-            new SceneBuilder(HearMeEditorPaths.ResultsScene, 9, "Paleta cinematográfica y acceso al historial.", ResultsSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.AuditoriumScene, 20, "Corrige el resumen de preparación (modalidad, dificultad y duración no se veían).", AuditoriumSceneBuilder.BuildWithoutPrompt),
+            new SceneBuilder(HearMeEditorPaths.ResultsScene, 11,"Botón «Ver un ejemplo (demostración)» rotulado para recorrer análisis, preguntas e historial sin IA.", ResultsSceneBuilder.BuildWithoutPrompt),
             new SceneBuilder(HearMeEditorPaths.AnalysisScene, 6, "Acceso a las preguntas del público.", AnalysisSceneBuilder.BuildWithoutPrompt),
             new SceneBuilder(HearMeEditorPaths.HistoryScene, 5, "Preguntas y respuestas en el detalle.", HistorySceneBuilder.BuildWithoutPrompt),
             new SceneBuilder(HearMeEditorPaths.QuestionsScene, 1, "Preguntas del público con IA y evaluación de respuestas.", QuestionsSceneBuilder.BuildWithoutPrompt),
