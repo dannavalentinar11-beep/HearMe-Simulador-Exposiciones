@@ -91,12 +91,14 @@ var HearMeWebPlugin = {
   },
 
   // Copia hasta maxCount muestras al arreglo de Unity (float[]) y devuelve cuántas copió.
+  // Las direcciones se leen sin signo (>>> 0): con más de 2 GB de memoria llegarían como números negativos.
   HearMeMic_Read: function (bufferPtr, maxCount) {
     var copied = 0;
+    var base = (bufferPtr >>> 0) / 4;
     while (copied < maxCount && HearMeMic.queue.length > 0) {
       var chunk = HearMeMic.queue[0];
       var take = Math.min(chunk.length, maxCount - copied);
-      HEAPF32.set(chunk.subarray(0, take), (bufferPtr >> 2) + copied);
+      HEAPF32.set(chunk.subarray(0, take), base + copied);
       copied += take;
       if (take === chunk.length) { HearMeMic.queue.shift(); } else { HearMeMic.queue[0] = chunk.subarray(take); }
     }
@@ -108,7 +110,7 @@ var HearMeWebPlugin = {
     var url = (typeof window.HEARME_API_URL === 'string') ? window.HEARME_API_URL : '';
     var size = lengthBytesUTF8(url) + 1;
     var ptr = _malloc(size);
-    stringToUTF8(url, ptr, size);
+    stringToUTF8(url, ptr >>> 0, size);
     return ptr;
   },
 
@@ -122,8 +124,9 @@ var HearMeWebPlugin = {
   },
 
   HearMeWeb_Download: function (namePtr, bytesPtr, length, mimePtr) {
-    var name = UTF8ToString(namePtr), mime = UTF8ToString(mimePtr);
-    var bytes = HEAPU8.slice(bytesPtr, bytesPtr + length);
+    var name = UTF8ToString(namePtr >>> 0), mime = UTF8ToString(mimePtr >>> 0);
+    var start = bytesPtr >>> 0;
+    var bytes = HEAPU8.slice(start, start + length);
     var url = URL.createObjectURL(new Blob([bytes], { type: mime }));
     var a = document.createElement('a');
     a.href = url; a.download = name; a.style.display = 'none';
