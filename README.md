@@ -12,10 +12,12 @@ muletillas, ritmo y respuestas a preguntas del público.
 ## Prototipo web navegable
 **https://dannavalentinar11-beep.github.io/HearMe-Simulador-Exposiciones/**
 
-Es la misma aplicación Unity compilada a WebGL: menú, configuración, auditorio 3D con público animado, dos cámaras,
-temporizador, resultados e historial. En la web **no están disponibles** el micrófono ni el análisis con Gemini, y la
-página lo indica. El botón «Ver un ejemplo (demostración, sin IA)» muestra análisis, preguntas e historial con
-**datos de ejemplo** rotulados. Se recomienda un computador con Chrome, Edge o Firefox; en celulares puede faltar memoria.
+Es la misma aplicación Unity compilada a WebGL, con práctica completa en el navegador: configuración, auditorio 3D
+con público animado y dos cámaras, temporizador, **grabación con el micrófono del navegador** (pide permiso),
+**transcripción, análisis y preguntas del público con Gemini** a través del servidor de IA publicado en Render
+(`https://hearme-ia.onrender.com`; la clave vive solo allí como variable secreta), guion descargable en Word e historial
+guardado en el navegador. El servidor gratuito se apaga sin uso (la primera conexión tarda hasta 1 minuto) y tiene un
+límite de uso por hora y por día para proteger la cuota. Se recomienda un computador con Chrome, Edge o Firefox.
 Detalles: [docs/Prototipo_Web.md](docs/Prototipo_Web.md).
 
 ## Características

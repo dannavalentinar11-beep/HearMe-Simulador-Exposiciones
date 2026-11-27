@@ -1,43 +1,43 @@
-# Prototipo web de HearMe: viabilidad y alcance
+# Versión web de HearMe
 
-## Conclusión
-HearMe **sí puede ofrecerse como prototipo web navegable** sin reconstruirlo, porque el proyecto Unity ya compila a
-**WebGL** (Unity 6, WebAssembly). La versión web usa las mismas escenas, el mismo auditorio 3D, los mismos personajes
-y la misma interfaz que la aplicación de Windows. No es una maqueta aparte.
+**URL:** https://dannavalentinar11-beep.github.io/HearMe-Simulador-Exposiciones/
+**Servidor de IA:** https://hearme-ia.onrender.com (Render, plan gratuito)
 
-No todo se puede trasladar al navegador. Por eso la versión web es un **prototipo demostrativo** y la aplicación de
-Windows sigue siendo la versión completa.
+## Arquitectura
+```
+Navegador (GitHub Pages)                       Render (servidor Node.js)              Google
+Unity WebGL ── micrófono: getUserMedia ──┐
+            ── HTTPS (audio WAV / JSON) ─┼──► /api/transcribe, /api/analyze, ... ──► API de Gemini
+            ◄── resultados ──────────────┘    CORS solo para la página de HearMe     (clave secreta en Render)
+                                              límite: 30 llamadas/h por IP, 300/día
+```
+- Es la misma aplicación Unity, compilada a WebGL. No es una maqueta aparte.
+- **Micrófono:** el plugin `Assets/HearMe/Plugins/WebGL/HearMeWeb.jslib` usa `getUserMedia` y Web Audio, convierte a 16 kHz
+  y entrega el audio a `MicrophoneRecorder`, que en Windows usa la API nativa de Unity.
+- **IA:** `index.html` define `window.HEARME_API_URL`. El cliente de Unity usa esa dirección en la web y `localhost:3000`
+  en Windows. La clave de Gemini nunca está en el navegador ni en GitHub.
+- **Historial:** se guarda en el almacenamiento del navegador (IndexedDB) y se sincroniza al guardar o borrar.
+- **Guion en Word:** se entrega como descarga del navegador.
 
-## Qué funciona en el navegador
-| Funcionalidad | En la web | Motivo |
-|---|---|---|
-| Menú, configuración (tema, modalidad, dificultad, duración), preparación | Sí | Igual que en Windows |
-| Auditorio 3D con 41 personas animadas e iluminación | Sí | WebGL 2 |
-| Cámara del orador y vista general, mirar con el mouse | Sí | |
-| Temporizador, pausar/continuar, avisos, finalizar con aplauso | Sí | |
-| Resultados del temporizador | Sí | Datos reales de la sesión |
-| Historial | Sí, en el navegador | Se guarda en el almacenamiento del navegador (IndexedDB), no en el equipo |
-| Análisis, preguntas e historial **de ejemplo** | Sí, rotulado «DEMOSTRACIÓN» | Botón «Ver un ejemplo (demostración, sin IA)». No lo genera Gemini |
-| Grabación de voz | **No disponible** | La clase `Microphone` de Unity no funciona en WebGL; la app lo indica |
-| Transcripción, análisis y preguntas con Gemini | **No disponible** | El servidor de IA corre en el equipo del estudiante (`localhost:3000`) y guarda la clave en `backend/.env`. Publicarlo exigiría un servidor en internet con la clave, fuera del alcance del prototipo |
-| Guion en Word | **No disponible** | Requiere el análisis con Gemini |
-| Botón «Salir» | Oculto | Los navegadores no permiten que una página se cierre sola |
+## Qué funciona
+| Funcionalidad | Web |
+|---|---|
+| Menú, configuración, preparación, auditorio 3D, cámaras, temporizador, pausa, aplauso | Sí |
+| Grabación de voz con permiso del navegador, prueba de nivel | Sí (Chrome, Edge o Firefox con HTTPS) |
+| Transcripción, análisis, preguntas y evaluación de respuestas con Gemini | Sí, con el servidor en línea |
+| Guion mejorado descargable en Word | Sí (descarga del navegador) |
+| Historial con audio | Sí, en el navegador (por equipo y navegador) |
+| Ejemplo de demostración rotulado | Sí |
+| Botón «Salir» | Oculto (los navegadores no permiten cerrar la página) |
 
-## Limitaciones técnicas
-- **Memoria:** el auditorio con 41 personajes animados usa unos 3 GB de memoria WebAssembly. Funciona en computadores
-  con Chrome, Edge o Firefox actualizados. En celulares y tabletas puede no cargar o cerrarse por falta de memoria.
-- **Primera carga:** unos 38 MB comprimidos. Después queda en la caché del navegador.
-- Se requiere **WebGL 2**. Si el navegador no lo admite, la página lo dice.
+## Limitaciones
+- **Arranque del servidor gratuito:** se apaga tras unos 15 minutos sin uso; la primera conexión tarda hasta 1 minuto.
+- **Velocidad de Gemini:** depende de Google. Si un modelo está lento, el servidor pasa al modelo de respaldo.
+- **Límite de uso:** 30 llamadas a la IA por hora por persona y 300 al día (configurable en Render).
+- **Memoria:** el auditorio usa unos 3 GB de memoria WebAssembly. Recomendado en computador; en celular puede no cargar.
 
-## Cómo se publica
-1. En Unity: menú **HearMe → Compilar versión web (iPhone y navegador)** (o `HearMeBuildTool.BuildWebBatch` en modo batch) genera `BuildWeb/`.
-2. La página `index.html` propia (estilo HearMe y aviso de alcance) carga `Build/BuildWeb.*`.
-3. Se publica como sitio estático en **GitHub Pages** (rama `gh-pages`). Los archivos `.unityweb` usan gzip con
-   descompresión en el navegador, así que no requieren cabeceras especiales del servidor.
-
-## Alternativa para la versión completa
-Para usar voz e IA, se usa la aplicación de Windows con el backend local (ver `Manual_Instalacion.md`). Una versión web
-completa necesitaría:
-1. Desplegar el backend en un servicio con la clave como variable secreta (por ejemplo Render o Cloud Run).
-2. Agregar control de uso para no agotar la cuota.
-3. Reemplazar la captura de micrófono por la API `MediaRecorder` del navegador mediante un plugin JavaScript.
+## Despliegue
+1. Unity: **HearMe → Compilar versión web** genera `BuildWeb/`. Su contenido, junto con el `index.html` propio, se publica en
+   la rama `gh-pages` (GitHub Pages).
+2. Servidor: `render.yaml` (Blueprint de Render) crea el servicio `hearme-ia` desde `backend/`. La clave se ingresa en
+   Render como `GEMINI_API_KEY` (secreta). `ALLOWED_ORIGINS` limita quién puede llamarlo.
