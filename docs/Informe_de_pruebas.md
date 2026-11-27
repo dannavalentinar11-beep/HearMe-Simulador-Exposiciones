@@ -28,7 +28,19 @@ Solo se marca **Aprobado** lo que se ejecutó. Las capturas se renderizaron con 
 | 22 | Compilación Windows portable | Compilación x86-64 y verificación de dependencias | 7 escenas, `UnityPlayer.dll` y `HearMe_Data` junto al .exe, sin claves | Aprobado | Carpeta `HEARME_WINDOWS_PORTABLE` |
 | 23 | Cierre de la aplicación | Botón «Salir» / Alt+F4 | No ejecutado de forma automática (requiere interacción en pantalla) | Pendiente | — |
 
-**Resumen:** 19 aprobadas, 2 fallidas (análisis y preguntas con Gemini real el 26-nov por lentitud del servicio; la lógica está
+## Pruebas de publicación (27 de noviembre de 2026)
+| # | Funcionalidad evaluada | Procedimiento realizado | Resultado obtenido | Estado | Evidencia |
+|---|---|---|---|---|---|
+| P1 | Repositorio público | Abrir el repositorio en Edge InPrivate (sin sesión iniciada) | Muestra el código, las carpetas y el README; visibilidad «Public» | Aprobado | `Evidencias/Enlaces/enlace_repositorio_github_ventana_privada.png` |
+| P2 | Sin credenciales publicadas | Buscar `.env` y patrones de clave en lo versionado y en el historial | Solo `backend/.env.example`, vacío; 0 claves | Aprobado | Revisión con `git ls-files` / `git grep` |
+| P3 | Prototipo web: carga desde ventana privada | Abrir la URL de GitHub Pages en Edge InPrivate con perfil nuevo | La página carga con el aviso de alcance (qué funciona y qué no) | Aprobado | `Evidencias/Enlaces/enlace_web_ventana_privada_edge.png` |
+| P4 | Prototipo web: navegación completa | En la URL pública: menú → configuración → preparación → auditorio → vista general → finalizar → resultados → ejemplo → análisis → preguntas → historial | Todas las pantallas cargan; temporizador y cámaras funcionan | Aprobado | `Evidencias/Enlaces/enlace_web_*.jpg`, `Evidencias/Web/` |
+| P5 | Prototipo web: memoria | Medir la memoria WebAssembly durante el recorrido | Máximo ≈ 3,1 GB, estable en una segunda vuelta; sin cierres tras la corrección | Aprobado en computador | — |
+| P6 | Prototipo web en celular | — | No probado | Pendiente | — |
+| P7 | Funciones no disponibles en web | Revisar micrófono y evaluación con IA en la web | Micrófono «No disponible»; evaluar respuesta: «No se pudo conectar con el servidor» (sin resultados inventados) | Aprobado | `Evidencias/Web/web_09_evaluar_sin_servidor_IA.png` |
+| P8 | Pruebas automáticas tras los cambios | Unity EditMode completo | 28 superadas, 0 fallidas, 3 omitidas (bajo pedido) | Aprobado | — |
+
+**Resumen de la primera tabla (pruebas funcionales del 26-nov):** 19 aprobadas, 2 fallidas (análisis y preguntas con Gemini real el 26-nov por lentitud del servicio; la lógica está
 probada con Gemini simulado y el análisis funcionó con Gemini real el 22-nov) y 2 pendientes (voz real con micrófono, cierre).
 Pruebas automáticas: servidor 27/27; Unity 28 superadas, 0 fallidas, 3 omitidas (2 se ejecutan solo bajo pedido: video y capturas,
 que se corrieron aparte con éxito; 1 de integración que solo corre con el servidor de prueba).

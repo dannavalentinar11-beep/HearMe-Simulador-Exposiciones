@@ -9,7 +9,14 @@ muletillas, ritmo y respuestas a preguntas del público.
 
 ![Menú principal](Evidencias/Entrega/01_menu_principal.png)
 
-<!-- WEB_DEMO -->
+## Prototipo web navegable
+**https://dannavalentinar11-beep.github.io/HearMe-Simulador-Exposiciones/**
+
+Es la misma aplicación Unity compilada a WebGL: menú, configuración, auditorio 3D con público animado, dos cámaras,
+temporizador, resultados e historial. En la web **no están disponibles** el micrófono ni el análisis con Gemini, y la
+página lo indica. El botón «Ver un ejemplo (demostración, sin IA)» muestra análisis, preguntas e historial con
+**datos de ejemplo** rotulados. Se recomienda un computador con Chrome, Edge o Firefox; en celulares puede faltar memoria.
+Detalles: [docs/Prototipo_Web.md](docs/Prototipo_Web.md).
 
 ## Características
 | Funcionalidad | Estado |
@@ -78,6 +85,7 @@ Guía paso a paso: [`Assets/HearMe/Documentation/Guia_Clave_Gemini.md`](Assets/H
 - [Manual de usuario](docs/Manual_Usuario.md)
 - [Arquitectura](docs/Arquitectura.md)
 - [Informe de pruebas](docs/Informe_de_pruebas.md)
+- [Prototipo web: viabilidad y alcance](docs/Prototipo_Web.md)
 - [Backend](backend/README.md)
 
 ## Capturas
