@@ -1,0 +1,25 @@
+# Servidor de IA de HearMe en Render (plan gratuito) para la versión web.
+# La clave de Gemini NO va aquí: Render la pide al crear el servicio (GEMINI_API_KEY, «sync: false»)
+# y la guarda como variable secreta.
+services:
+  - type: web
+    name: hearme-ia
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOWED_ORIGINS
+        value: https://dannavalentinar11-beep.github.io
+      - key: LIMIT_PER_IP_PER_HOUR
+        value: "30"
+      - key: LIMIT_PER_DAY
+        value: "300"
+      - key: NODE_VERSION
+        value: "22"

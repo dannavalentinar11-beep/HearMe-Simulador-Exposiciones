@@ -21,6 +21,12 @@ export const config = Object.freeze({
   maxAudioBytes: 60 * 1024 * 1024,
   // Audios más grandes se suben con la API de archivos (el envío directo admite ~20 MB por petición).
   inlineAudioLimitBytes: 14 * 1024 * 1024,
+  // Solo al publicar en internet: orígenes web permitidos (separados por comas) y límites de uso de la IA.
+  allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
+  limitPerIpPerHour: Number(process.env.LIMIT_PER_IP_PER_HOUR) || 30,
+  limitPerDay: Number(process.env.LIMIT_PER_DAY) || 300,
 });
+
+export const isPublic = () => config.allowedOrigins.length > 0;
 
 export const isGeminiConfigured = () => config.geminiApiKey.length > 0;
