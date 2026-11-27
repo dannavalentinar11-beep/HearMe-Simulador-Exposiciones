@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HearMe — Prototipo web</title>
+<meta name="description" content="HearMe: simulador interactivo de exposiciones para estudiantes universitarios. Prototipo web demostrativo (Unity WebGL). Proyecto académico de Danna Rueda.">
+<link rel="icon" href="favicon.ico">
+<style>
+  :root {
+    --navy: #101322; --violet-deep: #24213F; --violet: #6553A6; --teal: #39C6C8; --amber: #E9A96B;
+    --text: #F0EDF7; --muted: #A9A4C4; --error: #FF8A9B;
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; background: var(--navy); color: var(--text);
+         font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  #stage { position: fixed; inset: 0; background: var(--navy); }
+  #unity-canvas { width: 100%; height: 100%; display: block; background: var(--navy); outline: none; touch-action: none; }
+
+  #loader { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px 16px;
+    background: radial-gradient(circle at 85% 0%, rgba(101,83,166,.45), transparent 50%),
+                radial-gradient(circle at 0% 100%, rgba(57,198,200,.16), transparent 45%), var(--navy); }
+  .panel { display: grid; gap: 14px; width: min(520px, 100%); justify-items: center; }
+  .eyebrow { font-weight: 700; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); }
+  .wordmark { font-weight: 800; font-size: clamp(44px, 11vw, 72px); line-height: 1; letter-spacing: -.02em; margin: 0; }
+  .wordmark span { color: var(--teal); }
+  .tagline { margin: 0; color: var(--muted); font-size: 15px; }
+  .bar { width: 100%; height: 8px; border-radius: 99px; background: var(--violet-deep); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--teal)); transition: width .2s ease-out; }
+  .status { font-size: 13px; color: var(--muted); min-height: 1.4em; font-variant-numeric: tabular-nums; }
+  .status.error { color: var(--error); }
+  .notice { text-align: left; font-size: 13px; line-height: 1.55; color: var(--text); background: rgba(36,33,63,.75);
+            border: 1px solid rgba(233,169,107,.45); border-radius: 12px; padding: 12px 14px; margin: 6px 0 0; }
+  .notice b { color: var(--amber); }
+  .notice ul { margin: 6px 0 0; padding-left: 18px; }
+  .credit { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+
+  #badge { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4; font-size: 12px;
+           background: rgba(16,19,34,.82); border: 1px solid rgba(233,169,107,.5); color: var(--amber);
+           border-radius: 99px; padding: 5px 12px; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+  #badge:hover { background: rgba(36,33,63,.95); }
+  #info { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(16,19,34,.85); padding: 16px; }
+  #info .panel { background: var(--violet-deep); border-radius: 16px; padding: 20px; border: 1px solid rgba(101,83,166,.6); }
+  #info button { font: inherit; color: var(--navy); background: var(--teal); border: 0; border-radius: 10px; padding: 9px 18px; cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+
+<div id="loader">
+  <div class="panel">
+    <div class="eyebrow">Prototipo web demostrativo</div>
+    <h1 class="wordmark">Hear<span>Me</span></h1>
+    <p class="tagline">Simulador interactivo de exposiciones para estudiantes universitarios</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="status" id="status">Cargando el auditorio 3D… (unos 42 MB la primera vez)</div>
+    <div class="notice" id="notice-text">
+      <b>Qué funciona en esta versión web:</b> menú, configuración (tema, modalidad, dificultad y duración), preparación,
+      auditorio 3D con público animado, dos cámaras, temporizador con pausar/continuar, resultados del temporizador e historial en este navegador.
+      <ul>
+        <li><b>No disponible en la web:</b> micrófono y análisis con Gemini (requieren la aplicación de Windows y el servidor de IA).</li>
+        <li><b>Demostración:</b> en Resultados, «Ver un ejemplo (demostración)» abre análisis, preguntas e historial con <b>datos de ejemplo</b>, no generados por IA.</li>
+      </ul>
+    </div>
+    <p class="credit">Proyecto académico de Danna Rueda · Unity 6 WebGL · Recomendado: computador con Chrome, Edge o Firefox</p>
+  </div>
+</div>
+
+<div id="badge" hidden title="Ver qué funciona en esta versión">Prototipo web · micrófono e IA no disponibles · ⓘ</div>
+<div id="info" hidden>
+  <div class="panel">
+    <div class="notice" id="info-text"></div>
+    <button id="info-close" type="button">Volver al simulador</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById("bar");
+  var status = document.getElementById("status");
+  var canvas = document.getElementById("unity-canvas");
+  var buildUrl = "Build";
+  var config = {
+    dataUrl: buildUrl + "/BuildWeb.data.unityweb",
+    frameworkUrl: buildUrl + "/BuildWeb.framework.js.unityweb",
+    codeUrl: buildUrl + "/BuildWeb.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "HearMe",
+    productName: "HearMe",
+    productVersion: "2.0-web",
+    webglContextAttributes: { preserveDrawingBuffer: true },
+    showBanner: function (msg, type) { if (type === "error") { status.textContent = msg; status.classList.add("error"); } }
+  };
+
+  function fail(message) {
+    status.textContent = "No se pudo iniciar el simulador: " + message;
+    status.classList.add("error");
+  }
+
+  if (!window.WebGL2RenderingContext) {
+    fail("este navegador no admite WebGL 2. Usa Chrome, Edge o Firefox actualizados en un computador.");
+    return;
+  }
+
+  var script = document.createElement("script");
+  script.src = buildUrl + "/BuildWeb.loader.js";
+  script.onerror = function () { fail("no se pudo descargar el cargador."); };
+  script.onload = function () {
+    createUnityInstance(canvas, config, function (p) {
+      bar.style.width = Math.round(p * 100) + "%";
+      status.textContent = "Cargando el auditorio 3D… " + Math.round(p * 100) + " %";
+    }).then(function (instance) {
+      window.unityInstance = instance;
+      document.getElementById("loader").hidden = true;
+      document.getElementById("badge").hidden = false;
+      canvas.focus();
+    }).catch(function (e) { fail(String(e && e.message || e)); });
+  };
+  document.body.appendChild(script);
+
+  var info = document.getElementById("info");
+  document.getElementById("info-text").innerHTML = document.getElementById("notice-text").innerHTML;
+  document.getElementById("badge").onclick = function () { info.hidden = false; };
+  document.getElementById("info-close").onclick = function () { info.hidden = true; canvas.focus(); };
+})();
+</script>
+</body>
+</html>
