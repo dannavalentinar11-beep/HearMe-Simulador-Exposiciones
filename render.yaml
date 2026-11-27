@@ -21,5 +21,7 @@ services:
         value: "30"
       - key: LIMIT_PER_DAY
         value: "300"
+      - key: GEMINI_TIMEOUT_MS
+        value: "60000"
       - key: NODE_VERSION
         value: "22"

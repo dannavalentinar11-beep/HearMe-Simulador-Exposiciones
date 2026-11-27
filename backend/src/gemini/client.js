@@ -1,7 +1,8 @@
 import { config, isGeminiConfigured } from '../config.js';
 import { HearMeError, fromGeminiStatus, notConfigured } from '../errors.js';
 
-const REQUEST_TIMEOUT_MS = 90_000; // Por intento: si un modelo está saturado se pasa antes al respaldo.
+// Por intento: si un modelo está lento se pasa al respaldo. Configurable con GEMINI_TIMEOUT_MS (servidor en internet).
+const REQUEST_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 90_000;
 let cachedChain = null;
 
 function headers(extra = {}) {
@@ -70,6 +71,13 @@ export async function resolveModelChain() {
 }
 
 const RETRYABLE = new Set(['gemini_unavailable', 'gemini_timeout', 'gemini_quota']);
+
+/** El modelo que acaba de responder pasa al frente: las siguientes peticiones lo prueban primero. */
+function preferModel(model) {
+  if (cachedChain && cachedChain[0] !== model && cachedChain.includes(model)) {
+    cachedChain = [model, ...cachedChain.filter((m) => m !== model)];
+  }
+}
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -80,15 +88,20 @@ export async function generateJson(request) {
   if (!isGeminiConfigured()) throw notConfigured();
   const chain = await resolveModelChain();
   let lastError;
-  for (const model of chain) {
+  for (const model of [...chain]) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        return await generateWithModel(model, request);
+        const result = await generateWithModel(model, request);
+        preferModel(model);
+        return result;
       } catch (error) {
         lastError = error;
         if (!RETRYABLE.has(error.code)) throw error;
-        console.warn(`[HearMe] ${model.replace('models/', '')} no respondió (${error.code}); ${attempt === 0 ? 'reintentando' : 'probando otro modelo'}.`);
-        await wait(attempt === 0 ? 1500 : 500);
+        // Un modelo que tardó demasiado probablemente siga lento: se pasa directo al respaldo.
+        const retrySame = attempt === 0 && error.code !== 'gemini_timeout';
+        console.warn(`[HearMe] ${model.replace('models/', '')} no respondió (${error.code}); ${retrySame ? 'reintentando' : 'probando otro modelo'}.`);
+        if (!retrySame) break;
+        await wait(1500);
       }
     }
   }
