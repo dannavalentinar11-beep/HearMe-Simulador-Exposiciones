@@ -67,7 +67,7 @@ namespace HearMe.UI
                 consentToggle.interactable = false;
                 deviceButton.interactable = false;
                 deviceLabel.text = "No disponible";
-                SetStatus("La grabación de voz no está disponible en la versión web. Puedes practicar sin grabar.", HearMePalette.TextMuted);
+                SetStatus("Este navegador no permite grabar el micrófono (usa Chrome, Edge o Firefox actualizados). Puedes practicar sin grabar.", HearMePalette.TextMuted);
                 bridge.SetRecordingRequested(false);
                 return;
             }

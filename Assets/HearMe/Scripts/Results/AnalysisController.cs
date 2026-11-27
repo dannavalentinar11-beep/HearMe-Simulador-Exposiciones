@@ -270,7 +270,7 @@ namespace HearMe.Results
             scriptBody.text = Escape(script.ToPlainText(result?.topic, result != null ? PracticeFormat.Date(result.StartedAt) : string.Empty));
             scriptGenerateButton.gameObject.SetActive(false);
             scriptDownloadButton.gameObject.SetActive(true);
-            scriptFolderButton.gameObject.SetActive(!string.IsNullOrEmpty(savedScriptPath));
+            scriptFolderButton.gameObject.SetActive(!string.IsNullOrEmpty(savedScriptPath) && !HearMe.Core.WebPlatform.IsWeb);
         }
 
         private void OnDownloadScript()
@@ -286,7 +286,7 @@ namespace HearMe.Results
                 savedScriptPath = HearMe.History.ScriptExporter.SaveDocx(result.topic, result.StartedAt, script, PracticeFormat.Date(result.StartedAt));
                 string path = savedScriptPath;
                 HearMe.History.PracticeHistory.Update(PracticeSessionStore.CurrentRecordId, r => r.scriptFile = path);
-                scriptFolderButton.gameObject.SetActive(true);
+                scriptFolderButton.gameObject.SetActive(!HearMe.Core.WebPlatform.IsWeb); // En la web el guion se descarga.
                 HearMe.History.ScriptExporter.Open(savedScriptPath);
                 Debug.Log($"[HearMe] Guion guardado en {savedScriptPath}");
             }

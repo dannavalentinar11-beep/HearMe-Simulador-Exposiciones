@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -14,9 +14,17 @@ namespace HearMe.AI
         private const string UrlPref = "hearme.api.url";
         public const string DefaultBaseUrl = "http://localhost:3000";
 
+        /// <summary>Espera máxima de las peticiones a la IA: en la web el servidor gratuito y los modelos de respaldo pueden tardar más.</summary>
+        private static int AiTimeoutSeconds => HearMe.Core.WebPlatform.IsWeb ? 320 : 180;
+
         public static string BaseUrl
         {
-            get => PlayerPrefs.GetString(UrlPref, DefaultBaseUrl).TrimEnd('/');
+            get
+            {
+                // En la web, la dirección del servidor en internet viene de index.html (window.HEARME_API_URL).
+                string web = HearMe.Core.WebPlatform.ApiUrl;
+                return (string.IsNullOrWhiteSpace(web) ? PlayerPrefs.GetString(UrlPref, DefaultBaseUrl) : web).Trim().TrimEnd('/');
+            }
             set
             {
                 PlayerPrefs.SetString(UrlPref, value);
@@ -27,7 +35,8 @@ namespace HearMe.AI
         public static async Awaitable<ApiResult<HealthResponse>> HealthAsync()
         {
             using UnityWebRequest request = UnityWebRequest.Get($"{BaseUrl}/api/health");
-            request.timeout = 8;
+            // El servidor gratuito en internet se apaga sin uso y tarda hasta ~1 minuto en despertar.
+            request.timeout = HearMe.Core.WebPlatform.IsWeb ? 90 : 8;
             return await SendAsync<HealthResponse>(request);
         }
 
@@ -50,7 +59,7 @@ namespace HearMe.AI
             {
                 uploadHandler = new UploadHandlerRaw(body) { contentType = "application/json" },
                 downloadHandler = new DownloadHandlerBuffer(),
-                timeout = 180,
+                timeout = AiTimeoutSeconds,
             };
             request.SetRequestHeader("Content-Type", "application/json");
             return await SendAsync<AnalysisResponse>(request);
@@ -63,7 +72,7 @@ namespace HearMe.AI
             {
                 uploadHandler = new UploadHandlerRaw(body) { contentType = "application/json" },
                 downloadHandler = new DownloadHandlerBuffer(),
-                timeout = 180,
+                timeout = AiTimeoutSeconds,
             };
             request.SetRequestHeader("Content-Type", "application/json");
             return await SendAsync<ScriptResponse>(request);
@@ -80,7 +89,7 @@ namespace HearMe.AI
             {
                 uploadHandler = new UploadHandlerRaw(body) { contentType = "application/json" },
                 downloadHandler = new DownloadHandlerBuffer(),
-                timeout = 180,
+                timeout = AiTimeoutSeconds,
             };
             request.SetRequestHeader("Content-Type", "application/json");
             return await SendAsync<T>(request);
@@ -100,8 +109,9 @@ namespace HearMe.AI
             string body = request.downloadHandler?.text ?? string.Empty;
             if (request.result == UnityWebRequest.Result.ConnectionError)
             {
-                return ApiResult<T>.Fail("server_offline",
-                    "No se pudo conectar con el servidor de HearMe. Inícialo con «Iniciar servidor HearMe» (carpeta backend) y vuelve a intentarlo.");
+                return ApiResult<T>.Fail("server_offline", HearMe.Core.WebPlatform.IsWeb
+                    ? "No se pudo conectar con el servidor de IA en línea. Revisa tu conexión a internet y vuelve a intentarlo en un minuto."
+                    : "No se pudo conectar con el servidor de HearMe. Inícialo con «Iniciar servidor HearMe» (carpeta backend) y vuelve a intentarlo.");
             }
 
             if (request.result == UnityWebRequest.Result.Success)

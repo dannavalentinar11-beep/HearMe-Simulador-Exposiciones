@@ -108,7 +108,9 @@ namespace HearMe.Results
         private async Awaitable CheckServerAsync()
         {
             SetButton(false, "Transcribir y medir mi discurso");
-            SetStatus("Comprobando el servidor de HearMe…", HearMePalette.TextMuted);
+            SetStatus(HearMe.Core.WebPlatform.IsWeb
+                    ? "Conectando con el servidor de IA en línea… La primera vez puede tardar hasta 1 minuto mientras se activa."
+                    : "Comprobando el servidor de HearMe…", HearMePalette.TextMuted);
             ApiResult<HealthResponse> health = await HearMeApiClient.HealthAsync();
             if (this == null)
             {

@@ -61,6 +61,20 @@ namespace HearMe.History
 
         public static void Open(string path)
         {
+            if (HearMe.Core.WebPlatform.IsWeb)
+            {
+                // En el navegador no hay carpetas: el archivo se entrega como descarga.
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                {
+                    HearMe.Core.WebPlatform.Download(Path.GetFileName(path), File.ReadAllBytes(path),
+                        path.EndsWith(".docx", StringComparison.OrdinalIgnoreCase)
+                            ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            : "text/plain");
+                }
+
+                return;
+            }
+
             if (!string.IsNullOrEmpty(path) && File.Exists(path))
             {
                 Application.OpenURL(new Uri(path).AbsoluteUri);

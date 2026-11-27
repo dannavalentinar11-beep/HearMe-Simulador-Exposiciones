@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
@@ -27,6 +27,7 @@ namespace HearMe.Audio
         private const int PreferredSampleRate = 16000; // Suficiente para voz y para transcripción.
         private const int LoopSeconds = 10;
         private const double NoSignalWarningSeconds = 3.0;
+        private const string WebDeviceName = "Micrófono del navegador";
 
         private AudioClip clip;
         private int deviceRate = PreferredSampleRate;
@@ -59,7 +60,7 @@ namespace HearMe.Audio
             get
             {
 #if UNITY_WEBGL && !UNITY_EDITOR
-                return false;
+                return HearMe.Core.WebPlatform.MicSupported;
 #else
                 return true;
 #endif
@@ -71,7 +72,7 @@ namespace HearMe.Audio
             get
             {
 #if UNITY_WEBGL && !UNITY_EDITOR
-                return Array.Empty<string>();
+                return HearMe.Core.WebPlatform.MicSupported ? new[] { WebDeviceName } : Array.Empty<string>();
 #else
                 return Microphone.devices;
 #endif
@@ -286,6 +287,32 @@ namespace HearMe.Audio
                 testAnalyzer.Feed(converted, produced);
                 testSeconds += produced / (double)SampleRate;
             }
+#else
+            int available = HearMe.Core.WebPlatform.MicAvailable;
+            if (activeDevice == null || available <= 0)
+            {
+                return;
+            }
+
+            var slice = new float[available];
+            int read = HearMe.Core.WebPlatform.MicRead(slice);
+            if (read <= 0)
+            {
+                return;
+            }
+
+            Level = ToLevel(Rms(slice, read));
+            float[] converted = resampler.Process(slice, read, out int produced);
+            if (store)
+            {
+                buffer.Append(converted, produced);
+                analyzer.Feed(converted, produced);
+            }
+            else if (testAnalyzer != null)
+            {
+                testAnalyzer.Feed(converted, produced);
+                testSeconds += produced / (double)SampleRate;
+            }
 #endif
         }
 
@@ -296,18 +323,27 @@ namespace HearMe.Audio
             if (!noSignalWarned && source != null && seconds >= NoSignalWarningSeconds && !source.HasSignal)
             {
                 noSignalWarned = true;
-                WarningRaised?.Invoke("No llega sonido del micrófono. Revisa que no esté silenciado y que Windows permita el acceso al micrófono (Configuración > Privacidad > Micrófono).");
+                WarningRaised?.Invoke(HearMe.Core.WebPlatform.IsWeb
+                    ? "No llega sonido del micrófono. Revisa que no esté silenciado y que el navegador tenga permiso (ícono junto a la dirección de la página)."
+                    : "No llega sonido del micrófono. Revisa que no esté silenciado y que Windows permita el acceso al micrófono (Configuración > Privacidad > Micrófono).");
             }
         }
 
         private void HandleDeviceLost()
         {
             bool wasRecording = CurrentMode == Mode.Recording;
+            string webReason = WebFailureMessage(); // Se lee antes de cerrar: cerrar reinicia el estado del navegador.
             interrupted = wasRecording;
             CloseDevice();
             Level = 0;
             // Lo grabado hasta aquí se conserva en el búfer y se entrega al finalizar.
             SetMode(Mode.Off);
+
+            if (webReason != null)
+            {
+                ErrorRaised?.Invoke(webReason + (wasRecording ? " La exposición continúa sin grabación; se conserva lo grabado hasta ahora." : " Puedes practicar sin grabar."));
+                return;
+            }
 
             ErrorRaised?.Invoke(wasRecording
                 ? "Se perdió la conexión con el micrófono. La exposición continúa sin grabación; se conserva lo grabado hasta ahora."
@@ -320,7 +356,7 @@ namespace HearMe.Audio
         {
             if (!IsSupported)
             {
-                ErrorRaised?.Invoke("La grabación de voz no está disponible en la versión web. Usa la versión para Windows o Android.");
+                ErrorRaised?.Invoke("Este navegador no permite grabar el micrófono. Usa Chrome, Edge o Firefox actualizados, o la versión para Windows.");
                 return false;
             }
 
@@ -349,7 +385,10 @@ namespace HearMe.Audio
             lastPosition = 0;
             return true;
 #else
-            return false;
+            HearMe.Core.WebPlatform.MicStart(); // El navegador pide permiso la primera vez; los errores llegan después.
+            resampler = new LinearResampler(SampleRate, SampleRate);
+            activeDevice = WebDeviceName;
+            return true;
 #endif
         }
 
@@ -359,6 +398,11 @@ namespace HearMe.Audio
             if (activeDevice != null && Microphone.IsRecording(activeDevice))
             {
                 Microphone.End(activeDevice);
+            }
+#else
+            if (activeDevice != null)
+            {
+                HearMe.Core.WebPlatform.MicStop();
             }
 #endif
             if (clip != null)
@@ -375,8 +419,28 @@ namespace HearMe.Audio
 #if !(UNITY_WEBGL && !UNITY_EDITOR)
             return activeDevice != null && Microphone.IsRecording(activeDevice);
 #else
-            return false;
+            HearMe.Core.WebPlatform.MicState state = HearMe.Core.WebPlatform.MicCurrentState;
+            return activeDevice != null && (state == HearMe.Core.WebPlatform.MicState.Requesting || state == HearMe.Core.WebPlatform.MicState.Recording);
 #endif
+        }
+
+        /// <summary>Motivo del fallo del micrófono en el navegador (null fuera de la web).</summary>
+        private static string WebFailureMessage()
+        {
+            if (!HearMe.Core.WebPlatform.IsWeb)
+            {
+                return null;
+            }
+
+            switch (HearMe.Core.WebPlatform.MicCurrentState)
+            {
+                case HearMe.Core.WebPlatform.MicState.Denied:
+                    return "El navegador no dio permiso para usar el micrófono. Pulsa el ícono junto a la dirección de la página y permite el micrófono.";
+                case HearMe.Core.WebPlatform.MicState.NoDevice:
+                    return "No se encontró ningún micrófono en este equipo.";
+                default:
+                    return "El navegador cerró el micrófono.";
+            }
         }
 
         private void SetMode(Mode mode)
