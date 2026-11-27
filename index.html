@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HearMe — Prototipo web</title>
+<title>HearMe — Simulador web</title>
 <meta name="description" content="HearMe: simulador interactivo de exposiciones para estudiantes universitarios. Prototipo web demostrativo (Unity WebGL). Proyecto académico de Danna Rueda.">
 <link rel="icon" href="favicon.ico">
 <style>
@@ -94,7 +94,6 @@ window.HEARME_API_URL = "https://hearme-ia.onrender.com";
     productName: "HearMe",
     productVersion: "2.0-web",
     webglContextAttributes: { preserveDrawingBuffer: true },
-    autoSyncPersistentDataPath: true, // El historial queda guardado en este navegador al recargar.
     showBanner: function (msg, type) { if (type === "error") { status.textContent = msg; status.classList.add("error"); } }
   };
 
