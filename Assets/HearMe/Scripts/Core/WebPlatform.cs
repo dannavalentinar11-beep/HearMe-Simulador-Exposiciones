@@ -19,6 +19,10 @@ namespace HearMe.Core
         [DllImport("__Internal")] private static extern int HearMeMic_Read(float[] buffer, int maxCount);
         [DllImport("__Internal")] private static extern string HearMeWeb_ApiUrl();
         [DllImport("__Internal")] private static extern void HearMeWeb_Download(string name, byte[] bytes, int length, string mime);
+        [DllImport("__Internal")] private static extern void HearMeWeb_SyncFiles();
+
+        /// <summary>Guarda en el navegador los archivos escritos (historial); sin esto se pierden al recargar.</summary>
+        public static void SyncFiles() => HearMeWeb_SyncFiles();
 
         public static bool MicSupported => HearMeMic_IsSupported() == 1;
         public static void MicStart() => HearMeMic_Start();
@@ -41,6 +45,7 @@ namespace HearMe.Core
         public static int MicRead(float[] buffer) => 0;
         public static string ApiUrl => string.Empty;
         public static void Download(string fileName, byte[] bytes, string mime) { }
+        public static void SyncFiles() { }
 #endif
 
         public enum MicState

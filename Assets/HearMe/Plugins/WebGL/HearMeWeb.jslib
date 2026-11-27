@@ -55,7 +55,7 @@ var HearMeWebPlugin = {
     HearMeMic.stop();
     HearMeMic.queue = []; HearMeMic.queued = 0; HearMeMic.carry = 0;
     HearMeMic.state = 1;
-    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
       .then(function (stream) {
         if (HearMeMic.state !== 1) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -110,6 +110,15 @@ var HearMeWebPlugin = {
     var ptr = _malloc(size);
     stringToUTF8(url, ptr, size);
     return ptr;
+  },
+
+  // Guarda en el almacenamiento del navegador (IndexedDB) los archivos escritos en persistentDataPath (historial).
+  HearMeWeb_SyncFiles: function () {
+    try {
+      FS.syncfs(false, function (err) { if (err) console.warn('[HearMe] No se pudo guardar el historial en el navegador: ' + err); });
+    } catch (e) {
+      console.warn('[HearMe] No se pudo guardar el historial en el navegador: ' + e);
+    }
   },
 
   HearMeWeb_Download: function (namePtr, bytesPtr, length, mimePtr) {

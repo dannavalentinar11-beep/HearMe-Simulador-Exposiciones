@@ -57,12 +57,14 @@ namespace HearMe.History
             }
 
             File.Move(temp, target); // Escritura atómica: nunca queda un archivo a medias.
+            HearMe.Core.WebPlatform.SyncFiles();
         }
 
         public static void SaveAudio(string id, VoiceRecording recording)
         {
             Directory.CreateDirectory(FolderOf(id));
             File.WriteAllBytes(AudioPathOf(id), WavEncoder.Encode(recording.Samples, recording.SampleRate));
+            HearMe.Core.WebPlatform.SyncFiles();
         }
 
         public static PracticeRecord Load(string id)
@@ -133,6 +135,7 @@ namespace HearMe.History
             if (!string.IsNullOrEmpty(id) && Directory.Exists(folder))
             {
                 Directory.Delete(folder, true);
+                HearMe.Core.WebPlatform.SyncFiles();
             }
         }
     }

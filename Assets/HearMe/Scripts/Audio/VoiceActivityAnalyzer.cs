@@ -14,7 +14,9 @@ namespace HearMe.Audio
         public const double LongSilenceSeconds = 3.0;
 
         private const double FrameSeconds = 0.03;
-        private const float MinSpeechRms = 0.012f;   // Por debajo nunca se considera voz.
+        // Por debajo nunca se considera voz. Bajo (≈ -46 dB) para micrófonos de portátil con poco volumen;
+        // el ruido de fondo se filtra con NoiseMultiplier.
+        private const float MinSpeechRms = 0.005f;
         private const float NoiseMultiplier = 3.5f;  // La voz debe superar el ruido de fondo en este factor.
         private const double HangoverSeconds = 0.25; // Tolerancia para no cortar la voz entre sílabas.
         private const float SignalEpsilon = 1e-5f;
