@@ -51,24 +51,25 @@
 
 <div id="loader">
   <div class="panel">
-    <div class="eyebrow">Prototipo web demostrativo</div>
+    <div class="eyebrow">Versión web</div>
     <h1 class="wordmark">Hear<span>Me</span></h1>
     <p class="tagline">Simulador interactivo de exposiciones para estudiantes universitarios</p>
     <div class="bar"><i id="bar"></i></div>
     <div class="status" id="status">Cargando el auditorio 3D… (unos 42 MB la primera vez)</div>
     <div class="notice" id="notice-text">
-      <b>Qué funciona en esta versión web:</b> menú, configuración (tema, modalidad, dificultad y duración), preparación,
-      auditorio 3D con público animado, dos cámaras, temporizador con pausar/continuar, resultados del temporizador e historial en este navegador.
+      <b>Práctica completa en el navegador:</b> configura tu exposición, practica en el auditorio 3D con público animado y dos cámaras,
+      graba tu voz con el micrófono (el navegador te pedirá permiso) y recibe transcripción, análisis y preguntas del público con Gemini.
       <ul>
-        <li><b>No disponible en la web:</b> micrófono y análisis con Gemini (requieren la aplicación de Windows y el servidor de IA).</li>
-        <li><b>Demostración:</b> en Resultados, «Ver un ejemplo (demostración)» abre análisis, preguntas e historial con <b>datos de ejemplo</b>, no generados por IA.</li>
+        <li><b>Servidor de IA en línea:</b> la primera conexión puede tardar hasta 1 minuto mientras se activa. Hay un límite de uso por hora para cuidar la cuota.</li>
+        <li><b>Tu audio:</b> solo se envía a la IA si lo autorizas en Resultados. El historial se guarda en este navegador.</li>
+        <li><b>Demostración:</b> «Ver un ejemplo (demostración, sin IA)» muestra <b>datos de ejemplo</b> rotulados, no generados por IA.</li>
       </ul>
     </div>
     <p class="credit">Proyecto académico de Danna Rueda · Unity 6 WebGL · Recomendado: computador con Chrome, Edge o Firefox</p>
   </div>
 </div>
 
-<div id="badge" hidden title="Ver qué funciona en esta versión">Prototipo web · micrófono e IA no disponibles · ⓘ</div>
+<div id="badge" hidden title="Ver cómo funciona esta versión">Versión web · micrófono e IA en línea · ⓘ</div>
 <div id="info" hidden>
   <div class="panel">
     <div class="notice" id="info-text"></div>
@@ -77,6 +78,8 @@
 </div>
 
 <script>
+// Servidor de IA en internet (Render). Solo es una dirección: la clave de Gemini vive en el servidor, nunca aquí.
+window.HEARME_API_URL = "https://hearme-ia.onrender.com";
 (function () {
   var bar = document.getElementById("bar");
   var status = document.getElementById("status");
@@ -91,6 +94,7 @@
     productName: "HearMe",
     productVersion: "2.0-web",
     webglContextAttributes: { preserveDrawingBuffer: true },
+    autoSyncPersistentDataPath: true, // El historial queda guardado en este navegador al recargar.
     showBanner: function (msg, type) { if (type === "error") { status.textContent = msg; status.classList.add("error"); } }
   };
 
