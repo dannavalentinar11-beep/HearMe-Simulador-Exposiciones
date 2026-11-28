@@ -218,7 +218,10 @@ namespace HearMe.Audio
             VoiceRecording recording = null;
             if (buffer != null && buffer.Length > 0)
             {
-                recording = new VoiceRecording(buffer.ToArray(), SampleRate, analyzer.Summary(), interrupted);
+                // La actividad de voz se calcula sobre la grabación completa: es el mismo audio que se guarda y se
+                // envía a la IA (en la versión web el conteo en vivo resultó poco confiable).
+                short[] samples = buffer.ToArray();
+                recording = new VoiceRecording(samples, SampleRate, AnalyzeRecording(samples, SampleRate), interrupted);
                 Debug.Log($"[HearMe] Grabación terminada: {recording.DurationSeconds:0.0} s, voz ~{recording.Activity.speakingSeconds:0.0} s, " +
                           $"{recording.Activity.longSilenceCount} silencio(s) largo(s).");
             }
@@ -299,6 +302,14 @@ namespace HearMe.Audio
             if (read <= 0)
             {
                 return;
+            }
+
+            for (int i = 0; i < read; i++)
+            {
+                if (float.IsNaN(slice[i]) || float.IsInfinity(slice[i]))
+                {
+                    slice[i] = 0f; // Protección: una muestra inválida volvería NaN el nivel y la detección de voz.
+                }
             }
 
             Level = ToLevel(Rms(slice, read));
@@ -458,6 +469,25 @@ namespace HearMe.Audio
         {
             CloseDevice();
             CurrentMode = Mode.Off;
+        }
+
+        /// <summary>Actividad de voz de una grabación completa (PCM 16 bits).</summary>
+        public static VoiceActivitySummary AnalyzeRecording(short[] samples, int sampleRate)
+        {
+            var analyzer = new VoiceActivityAnalyzer(sampleRate);
+            var chunk = new float[4096];
+            for (int offset = 0; offset < samples.Length; offset += chunk.Length)
+            {
+                int count = Math.Min(chunk.Length, samples.Length - offset);
+                for (int i = 0; i < count; i++)
+                {
+                    chunk[i] = samples[offset + i] / 32768f;
+                }
+
+                analyzer.Feed(chunk, count);
+            }
+
+            return analyzer.Summary();
         }
 
         private static float Rms(float[] samples, int count)

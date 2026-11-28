@@ -30,10 +30,13 @@ var HearMeWebPlugin = {
       var out = new Float32Array(outLength);
       var pos = HearMeMic.carry;
       for (var i = 0; i < outLength; i++) {
-        var start = Math.floor(pos), end = Math.min(input.length, Math.floor(pos + ratio));
+        // pos puede empezar un poco antes de 0 (resto del bloque anterior): se recorta para no leer fuera del bloque.
+        var start = Math.max(0, Math.floor(pos));
+        var end = Math.max(start + 1, Math.min(input.length, Math.floor(pos + ratio)));
         var sum = 0, n = 0;
-        for (var j = start; j < end; j++) { sum += input[j]; n++; }
-        out[i] = n > 0 ? sum / n : input[Math.min(start, input.length - 1)];
+        for (var j = start; j < end && j < input.length; j++) { sum += input[j]; n++; }
+        var value = n > 0 ? sum / n : 0;
+        out[i] = isFinite(value) ? value : 0;
         pos += ratio;
       }
       HearMeMic.carry = pos - input.length;

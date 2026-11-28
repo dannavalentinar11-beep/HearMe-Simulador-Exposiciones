@@ -76,6 +76,11 @@ namespace HearMe.Audio
 
         private void ProcessFrame(float rms)
         {
+            if (float.IsNaN(rms) || float.IsInfinity(rms))
+            {
+                rms = 0f; // Un valor inválido no debe contaminar el ruido de fondo de toda la sesión.
+            }
+
             AnalyzedSeconds += frameSeconds;
             if (rms > SignalEpsilon)
             {
