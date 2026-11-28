@@ -35,9 +35,11 @@ Solo se marca **Aprobado** lo que se ejecutó. Las capturas se renderizaron con 
 | P2 | Sin credenciales publicadas | Buscar `.env` y patrones de clave en lo versionado y en el historial | Solo `backend/.env.example`, vacío; 0 claves | Aprobado | Revisión con `git ls-files` / `git grep` |
 | P3 | Prototipo web: carga desde ventana privada | Abrir la URL de GitHub Pages en Edge InPrivate con perfil nuevo | La página carga con el aviso de alcance (qué funciona y qué no) | Aprobado | `Evidencias/Enlaces/enlace_web_ventana_privada_edge.png` |
 | P4 | Prototipo web: navegación completa | En la URL pública: menú → configuración → preparación → auditorio → vista general → finalizar → resultados → ejemplo → análisis → preguntas → historial | Todas las pantallas cargan; temporizador y cámaras funcionan | Aprobado | `Evidencias/Enlaces/enlace_web_*.jpg`, `Evidencias/Web/` |
+| P4b | Web: práctica real con voz e IA en línea | En Chrome (URL pública), Danna practicó con su micrófono: grabar, transcribir, analizar, preguntas, historial | Voz detectada 00:58 de 01:07; transcripción con Gemini (131 palabras, 116 ppm); análisis 90/100; 4 preguntas generadas; práctica guardada con audio y se conserva al recargar | Aprobado (27-nov) | `Evidencias/Web/web_voz_real_*.jpg` |
+| P4c | Web: servidor de IA protegido | Llamar al servidor desde otro sitio web | Rechazado (403); desde la página de HearMe: permitido | Aprobado | Prueba con `Invoke-WebRequest` |
 | P5 | Prototipo web: memoria | Medir la memoria WebAssembly durante el recorrido | Máximo ≈ 3,1 GB, estable en una segunda vuelta; sin cierres tras la corrección | Aprobado en computador | — |
 | P6 | Prototipo web en celular | — | No probado | Pendiente | — |
-| P7 | Funciones no disponibles en web | Revisar micrófono y evaluación con IA en la web | Micrófono «No disponible»; evaluar respuesta: «No se pudo conectar con el servidor» (sin resultados inventados) | Aprobado | `Evidencias/Web/web_09_evaluar_sin_servidor_IA.png` |
+| P7 | Sin servidor de IA (antes de publicarlo) | Evaluar una respuesta sin servidor disponible | «No se pudo conectar con el servidor» (sin resultados inventados) | Aprobado | `Evidencias/Web/web_09_evaluar_sin_servidor_IA.png` |
 | P8 | Pruebas automáticas tras los cambios | Unity EditMode completo | 28 superadas, 0 fallidas, 3 omitidas (bajo pedido) | Aprobado | — |
 
 **Resumen de la primera tabla (pruebas funcionales del 26-nov):** 19 aprobadas, 2 fallidas (análisis y preguntas con Gemini real el 26-nov por lentitud del servicio; la lógica está
